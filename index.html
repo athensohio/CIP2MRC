@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CIP2MARC Studio v9.0 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台</title>
+  <title>CIP2MARC Studio v9.1 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +31,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">
-            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v9.0 CIP 辨識 ＋ 無 CIP 簡易原編工作台</span>
+            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v9.1 CIP 辨識 ＋ 無 CIP 簡易原編工作台</span>
           </h1>
           <p class="text-xs text-slate-500 hidden sm:block">支援預行編目擷圖 OCR 自動轉檔，亦可直接填寫表單進行無 CIP 圖書原編（做中學 MARC 21 &amp; RDA）</p>
         </div>
@@ -71,7 +71,7 @@
   <!-- 主要內容區 -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-    <!-- 步驟 1：匯入 CIP 與 OCR -->
+    <!-- 步驟 1：匯入 CIP 與 OCR（左側加寬至 7/12 ≈ 58%） -->
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
         <div>
@@ -93,8 +93,9 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-6 flex flex-col gap-3">
-          <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/70 rounded-xl p-5 text-center cursor-pointer flex flex-col items-center justify-center min-h-[340px] relative overflow-hidden">
+        <!-- 左側圖片預覽與 OCR 控制區（佔 7 欄，約 58.3%） -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/70 rounded-xl p-5 text-center cursor-pointer flex flex-col items-center justify-center min-h-[380px] relative overflow-hidden">
             <input type="file" id="imageInput" accept="image/*" class="hidden" />
 
             <div id="previewToolbar" class="hidden absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
@@ -111,9 +112,9 @@
               <p class="text-xs text-slate-400">自動支援台灣國圖、佛教圖書 (ncsbl)、馬來西亞／英美卡片式 CIP 格式</p>
             </div>
 
-            <div id="previewWrapper" class="hidden relative inline-block select-none mt-5">
-              <img id="previewImage" src="" alt="CIP 預覽" draggable="false" class="max-h-[420px] w-full object-contain rounded-lg shadow-xs block" />
-              <div id="loupeLens" class="hidden pointer-events-none absolute w-40 h-40 rounded-full border-4 border-brand-500 shadow-2xl bg-no-repeat z-30"></div>
+            <div id="previewWrapper" class="hidden relative inline-block select-none mt-5 w-full">
+              <img id="previewImage" src="" alt="CIP 預覽" draggable="false" class="max-h-[500px] w-full object-contain rounded-lg shadow-xs block mx-auto" />
+              <div id="loupeLens" class="hidden pointer-events-none absolute w-44 h-44 rounded-full border-4 border-brand-500 shadow-2xl bg-no-repeat z-30"></div>
               <div id="manualCropOverlay" class="hidden absolute border-2 border-brand-500 bg-brand-500/15 pointer-events-none rounded-xs">
                 <span class="absolute -top-5 left-0 bg-brand-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-t">鎖定此 CIP 框</span>
               </div>
@@ -166,18 +167,19 @@
           </div>
         </div>
 
-        <div class="lg:col-span-6 flex flex-col gap-3">
+        <!-- 右側文字校對區（佔 5 欄，約 41.7%） -->
+        <div class="lg:col-span-5 flex flex-col gap-3">
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
             <span class="font-bold">⚠️ 人工校對提醒：</span>若有辨識錯誤的文字，可點擊左側圖片右上角「放大檢視」或「跟隨放大鏡」看清原字並直接修正後再行解析與匯出。
           </div>
 
-          <div class="flex items-center justify-between">
-            <label for="rawOcrText" class="text-xs font-semibold text-slate-700">OCR 辨識原始文字（可直接微調錯別字）：</label>
-            <button id="btnParseCipText" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <label for="rawOcrText" class="text-xs font-semibold text-slate-700">OCR 辨識原始文字（可微調錯字）：</label>
+            <button id="btnParseCipText" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shrink-0 cursor-pointer">
               ➔ 解析 CIP 文字至下方欄位
             </button>
           </div>
-          <textarea id="rawOcrText" rows="10" placeholder="圖片辨識後的 CIP 文字會顯示於此，您也可以直接貼上 CIP 文字進行解析..." class="w-full flex-1 font-mono text-xs sm:text-sm p-3.5 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-800 leading-relaxed"></textarea>
+          <textarea id="rawOcrText" rows="12" placeholder="圖片辨識後的 CIP 文字會顯示於此，您也可以直接貼上 CIP 文字進行解析..." class="w-full flex-1 font-mono text-xs sm:text-sm p-3.5 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-800 leading-relaxed"></textarea>
         </div>
       </div>
     </section>
@@ -374,7 +376,7 @@
         </div>
       </div>
 
-      <!-- 952 館藏段管理區 -->
+      <!-- 952 館藏段管理區（第 1 筆原生資料無刪除鍵，新增的複本可點擊「刪除」） -->
       <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -382,7 +384,7 @@
               <span class="px-2 py-0.5 rounded bg-brand-600 text-white font-mono text-xs">952</span>
               實體館藏段明細（支援一書多冊／多複本）
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">每新增一筆館藏列，匯出時即會自動產生對應的 <code>=952</code> 館藏欄位。</p>
+            <p class="text-xs text-slate-500 mt-0.5">每新增一筆複本館藏列，匯出時即會自動產生對應的 <code>=952</code> 館藏欄位。</p>
           </div>
           <button id="btnAddHolding" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-brand-700 border border-brand-300 hover:bg-brand-50 cursor-pointer">
             ＋ 新增複本館藏 (952)
@@ -390,7 +392,7 @@
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs min-w-[1060px]">
+          <table class="w-full text-left border-collapse text-xs min-w-[1080px]">
             <thead>
               <tr class="border-b border-slate-200 text-slate-600 font-semibold">
                 <th class="py-2 px-2">登錄號 / 條碼 ($p)</th>
@@ -404,7 +406,7 @@
                 <th class="py-2 px-2">複本號 ($t)</th>
                 <th class="py-2 px-2">分類法 ($2)</th>
                 <th class="py-2 px-2">價格 ($g)</th>
-                <th class="py-2 px-2 text-center">操作</th>
+                <th class="py-2 px-2 text-center sticky right-0 bg-slate-50 border-l border-slate-200">操作</th>
               </tr>
             </thead>
             <tbody id="holdingsTableBody" class="divide-y divide-slate-200/70"></tbody>
@@ -783,7 +785,6 @@
           }
         }
 
-        // 精準拆分版次 (250$a) 與出版項 (264$a/$b/$c)，防止版次混入出版地
         const pubMatch = fullJoined.match(/--\s*(?:([^:;-]+版\.?)\s*--\s*)?([^:;-]+)\s*:\s*([^,;-]+)\s*,\s*(?:民)?(\d{3,4})/);
         if (pubMatch) {
           if (pubMatch[1]) edition = cleanStr(pubMatch[1].replace(/\.$/, ''));
@@ -819,6 +820,7 @@
       else { badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800'; badge.textContent = `ISBN 檢核碼異常 (${res.clean})`; }
     }
 
+    // 第 1 筆原生館藏無刪除鍵（顯示「主館藏」），第 2 筆起（複本）顯示紅色「刪除」按鈕
     function renderHoldingsTable() {
       const tbody = document.getElementById('holdingsTableBody'), defCs = cleanStr(document.getElementById('f942ClassSource')?.value) || 'ccl';
       tbody.innerHTML = state.holdings.map((h, idx) => `
@@ -831,10 +833,15 @@
           <td class="py-1.5 px-2"><input type="text" data-idx="${idx}" data-field="itemType" value="${escapeHtml(h.itemType)}" placeholder="BK" class="holding-input font-mono w-16 px-2 py-1.5 rounded border border-slate-300 bg-white" /></td>
           <td class="py-1.5 px-2"><input type="text" data-idx="${idx}" data-field="callNumber" value="${escapeHtml(h.callNumber)}" placeholder="自動帶入" class="holding-input font-mono w-28 px-2 py-1.5 rounded border border-slate-300 bg-white" /></td>
           <td class="py-1.5 px-2"><input type="text" data-idx="${idx}" data-field="volume" value="${escapeHtml(h.volume)}" placeholder="v.1" class="holding-input font-mono w-20 px-2 py-1.5 rounded border border-slate-300 bg-white" /></td>
-          <td class="py-1.5 px-2"><input type="text" data-idx="${idx}" data-field="copyNumber" value="${escapeHtml(h.copyNumber)}" placeholder="c.1" class="holding-input font-mono w-16 px-2 py-1.5 rounded border border-slate-300 bg-white" /></td>
+          <td class="py-1.5 px-2"><input type="text" data-idx="${idx}" data-field="copyNumber" value="${escapeHtml(h.copyNumber)}" placeholder="${idx >= 1 ? 'c.' + (idx + 1) : 'c.1'}" class="holding-input font-mono w-16 px-2 py-1.5 rounded border border-slate-300 bg-white" /></td>
           <td class="py-1.5 px-2"><input type="text" data-idx="${idx}" data-field="classSource" value="${escapeHtml(h.classSource)}" placeholder="${escapeHtml(defCs)}" class="holding-input font-mono w-16 px-2 py-1.5 rounded border border-slate-300 bg-white" /></td>
           <td class="py-1.5 px-2"><input type="text" data-idx="${idx}" data-field="price" value="${escapeHtml(h.price)}" placeholder="600" class="holding-input font-mono w-16 px-2 py-1.5 rounded border border-slate-300 bg-white" /></td>
-          <td class="py-1.5 px-2 text-center"><button type="button" onclick="removeHolding(${idx})" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer">✕</button></td>
+          <td class="py-1.5 px-2 text-center sticky right-0 bg-slate-50 border-l border-slate-200 whitespace-nowrap">
+            ${idx === 0
+              ? '<span class="text-[11px] font-medium text-slate-400 px-2 py-1">主館藏</span>'
+              : `<button type="button" onclick="removeHolding(${idx})" class="px-2 py-1 rounded text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition cursor-pointer">刪除</button>`
+            }
+          </td>
         </tr>
       `).join('');
       document.querySelectorAll('.holding-input').forEach(inp => {
@@ -843,9 +850,11 @@
     }
 
     window.removeHolding = function(idx) {
-      if (state.holdings.length <= 1) state.holdings[0] = { barcode: '', homeBranch: 'MAIN', holdingBranch: 'MAIN', location: '', collectionCode: '', itemType: 'BK', callNumber: '', volume: '', copyNumber: '', classSource: '', price: '' };
-      else state.holdings.splice(idx, 1);
-      renderHoldingsTable(); syncFormToMrk();
+      if (idx <= 0) return;
+      state.holdings.splice(idx, 1);
+      renderHoldingsTable();
+      syncFormToMrk();
+      showToast('已移除該筆複本館藏。');
     };
 
     function formatAuthorSubfields(authorStr, relator = '著') {
@@ -1142,10 +1151,10 @@
         const r = previewImage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
         if (x < 0 || y < 0 || x > r.width || y > r.height) { loupeLens.classList.add('hidden'); return; }
         loupeLens.classList.remove('hidden');
-        loupeLens.style.left = `${x - 80}px`; loupeLens.style.top = `${y - 80}px`;
+        loupeLens.style.left = `${x - 88}px`; loupeLens.style.top = `${y - 88}px`;
         loupeLens.style.backgroundImage = `url("${state.currentImageDataUrl}")`;
         loupeLens.style.backgroundSize = `${r.width * 2.6}px ${r.height * 2.6}px`;
-        loupeLens.style.backgroundPosition = `${-(x * 2.6 - 80)}px ${-(y * 2.6 - 80)}px`;
+        loupeLens.style.backgroundPosition = `${-(x * 2.6 - 88)}px ${-(y * 2.6 - 88)}px`;
       });
       previewWrapper.addEventListener('mouseleave', () => loupeLens.classList.add('hidden'));
 
