@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CIP2MARC Studio v8.5 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台</title>
+  <title>CIP2MARC Studio v8.7 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台（支援佛教分類法 ncsbl）</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Tesseract.js v5 CDN (純瀏覽器本地 OCR) -->
@@ -49,7 +49,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">
-            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v8.5 CIP 辨識 ＋ 無 CIP 簡易原編工作台</span>
+            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v8.7 支援中圖・佛教(ncsbl)・杜威・國會・醫學五大分類法</span>
           </h1>
           <p class="text-xs text-slate-500 hidden sm:block">支援預行編目擷圖 OCR 自動轉檔，亦可直接填寫表單進行無 CIP 圖書原編（做中學 MARC 21 &amp; RDA）</p>
         </div>
@@ -133,16 +133,19 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <button id="btnLoadDemoTw" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 transition cursor-pointer">
-            範例 1：台灣國圖 CIP
+            範例 1：台灣國圖 (ccl)
+          </button>
+          <button id="btnLoadDemoBcs" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition cursor-pointer">
+            範例 2：佛教分類法 (ncsbl)
           </button>
           <button id="btnLoadDemoMy" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
-            範例 2：馬來西亞杜威 (082) CIP
+            範例 3：杜威 (ddc)
           </button>
           <button id="btnLoadDemoLc" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">
-            範例 3：美國國會 LCC (050)
+            範例 4：國會 LCC (050)
           </button>
           <button id="btnLoadDemoNlm" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
-            範例 4：美國醫學 NLM (060)
+            範例 5：醫學 NLM (060)
           </button>
         </div>
       </div>
@@ -176,7 +179,7 @@
                 </svg>
               </div>
               <p class="text-sm font-semibold text-slate-700">點擊上傳、拖曳或貼上 CIP 圖片</p>
-              <p class="text-xs text-slate-400">自動支援台灣國圖格式與馬來西亞／英美卡片式 CIP 格式</p>
+              <p class="text-xs text-slate-400">自動支援台灣國圖、佛教圖書 (ncsbl)、馬來西亞／英美卡片式 CIP 格式</p>
             </div>
 
             <div id="previewWrapper" class="hidden relative inline-block select-none mt-5">
@@ -270,7 +273,7 @@
             編目欄位校對／無 CIP 簡易原編，與 Koha 館藏設定 (942 / 952)
           </h2>
           <p class="text-xs text-slate-500 mt-1">
-            沒有 CIP 的自印書、報告或舊書，可直接依下方格子填寫書目資料，系統會自動套用 ISBD 標點與機讀格式；並支援四大分類法與 Koha 942/952 連動。
+            沒有 CIP 的自印書、報告或舊書，可直接依下方格子填寫書目資料；支援中圖法 (ncsclt/ccl)、佛教分類法 (ncsbl/bcs)、杜威 (ddc)、國會 (lcc) 與醫學 (nlm) 自動連動。
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -342,7 +345,8 @@
           <label class="block text-xs font-semibold text-slate-700 mb-1">分類號與分類法類型</label>
           <div class="flex gap-1.5">
             <select id="fCallScheme" class="bib-input px-2 py-2 text-xs rounded-lg border border-slate-300 bg-slate-50 focus:border-brand-500 focus:outline-none">
-              <option value="084">084 中圖法 (ccl)</option>
+              <option value="084">084 中圖法 (ncsclt)</option>
+              <option value="084-bcs">084 佛教分類法 (ncsbl)</option>
               <option value="082">082 杜威 (ddc)</option>
               <option value="050">050 國會 (lcc)</option>
               <option value="060">060 醫學 (nlm)</option>
@@ -374,7 +378,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Koha 分類法代碼 (942 $2 / 952 $2)</label>
-          <input type="text" id="f942ClassSource" value="ccl" class="bib-input font-mono w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-brand-500 focus:outline-none" placeholder="ccl / ddc / lcc / nlm" />
+          <input type="text" id="f942ClassSource" value="ccl" class="bib-input font-mono w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-brand-500 focus:outline-none" placeholder="ccl / bcs / ddc / lcc / nlm" />
         </div>
         <div class="lg:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">Koha OPAC 隱藏設定 (942 $n)</label>
@@ -411,7 +415,6 @@
           </div>
         </div>
 
-        <!-- 特殊資料類型替換速查（可點擊複製直接貼入下方 MRK 編輯框） -->
         <div class="pt-2 border-t border-sky-200/70 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
           <span class="font-semibold text-slate-700">特殊資料替換速查（點擊複製代碼，可貼入下方 MRK 編輯區替換或加掛）：</span>
           <button type="button" class="rda-preset-btn px-2 py-1 rounded bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 font-mono transition cursor-pointer" data-rda-snippet="=336  \\$a電腦程式$bcop$2rdacontent&#10;=337  \\$a電腦$bc$2rdamedia&#10;=338  \\$a電腦光碟$bcd$2rdacarrier">
@@ -426,7 +429,7 @@
         </div>
       </div>
 
-      <!-- 952 館藏段管理區（支援一書多複本） -->
+      <!-- 952 館藏段管理區 -->
       <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -472,7 +475,6 @@
 
     <!-- 步驟 3：MRK 編輯預覽、加入批次清單與匯出 .mrc -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- 左側：即時 MRK 檢視與直接編輯區 -->
       <div class="lg:col-span-7 bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-sm flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
           <div class="flex items-center gap-2">
@@ -594,10 +596,11 @@
      * =========================================================================
      */
     const SCHEME_TO_KOHA_CODE = {
-      '084': 'ccl', // 中文圖書分類法 (Chinese Classification Scheme)
-      '082': 'ddc', // 杜威十進分類法 (Dewey Decimal Classification)
-      '050': 'lcc', // 美國國會圖書館分類法 (Library of Congress Classification)
-      '060': 'nlm'  // 美國國家醫學圖書館分類法 (National Library of Medicine)
+      '084': 'ccl',     // 中文圖書分類法 (Chinese Classification Scheme)
+      '084-bcs': 'bcs', // 佛教圖書分類法 (084 $2ncsbl / Koha $2bcs)
+      '082': 'ddc',     // 杜威十進分類法 (Dewey Decimal Classification)
+      '050': 'lcc',     // 美國國會圖書館分類法 (Library of Congress Classification)
+      '060': 'nlm'      // 美國國家醫學圖書館分類法 (National Library of Medicine)
     };
 
     const state = {
@@ -680,9 +683,26 @@
       return { valid: false, empty: false, clean: isbn };
     }
 
+    // 判別是否為佛教分類法 (084 $2ncsbl / Koha bcs)
+    function isBuddhistClassification(callNum, fullContextText) {
+      if (!callNum) return false;
+      if (/^(?:T|卍)\s*\d+/i.test(callNum) || /\((?:bcs|ncsbl)\)/i.test(fullContextText)) {
+        return true;
+      }
+      const buddhistKeywords = /佛學|佛教|大藏經|般若|唯識|禪宗|淨土|阿含|華嚴|法華|楞嚴|金剛經|心經|菩提|比丘|法師|佛學院|香光|法鼓|慈濟|佛光|楞伽|涅槃|菩薩|三藏|律藏|經藏|論藏|密宗|天台宗|三論宗/;
+      const numMatch = callNum.match(/^(\d{3})(?:\.\d+)?/);
+      if (numMatch && buddhistKeywords.test(fullContextText)) {
+        const mainClass = parseInt(numMatch[1], 10);
+        if (mainClass < 220 || mainClass > 229) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     /**
      * =========================================================================
-     * 2. 影像前處理 (Canvas 灰階與高對比二值化) 與 Tesseract.js OCR (繁+簡+英)
+     * 2. 影像前處理與 Tesseract.js OCR (繁+簡+英)
      * =========================================================================
      */
     function detectCipBoxBounds(gray, w, h, avgLum) {
@@ -953,7 +973,7 @@
 
     /**
      * =========================================================================
-     * 3. 雙軌 CIP 結構解析引擎（支援台灣國圖 ISBD 與馬來西亞／英美 AACR2 卡片式）
+     * 3. 多軌 CIP 結構解析引擎（支援中圖法、佛教分類法 ncsbl、杜威、國會、醫學）
      * =========================================================================
      */
     function parseCipTextToForm(rawText) {
@@ -1020,7 +1040,6 @@
       let callScheme = '084';
       let detectedFormat = '台灣國圖 ISBD 格式';
 
-      // 只匹配同一行內的水平空白 [ \t]，絕不跨行吞到下一行的 "1."
       const isbnMatch = text.match(/ISBN[ \t]*[:：]?[ \t]*([0-9Xx\-–— \t]{10,22})(?:\(([^)\r\n]+)\))?/i);
       if (isbnMatch) {
         let rawDigits = isbnMatch[1].replace(/[^0-9Xx]/g, '').toUpperCase();
@@ -1153,7 +1172,12 @@
           const callMatch = l.match(/(?:^|\s)(\d{3}(?:\.\d+)?)(?:\s|$)/);
           if (callMatch) {
             callNum = callMatch[1];
-            callScheme = '084';
+            if (isBuddhistClassification(callNum, text)) {
+              callScheme = '084-bcs';
+              detectedFormat = '台灣國圖／佛教圖書分類法 (ncsbl)';
+            } else {
+              callScheme = '084';
+            }
             break;
           }
         }
@@ -1254,6 +1278,7 @@
       document.getElementById('fSeriesVol').value = seriesVol;
       document.getElementById('fSubjects').value = subjects.join(' ; ');
 
+      // 自動連動更新 942 $2 與 952 $2 分類法代碼（084->ccl, 084-bcs->bcs, 082->ddc, 050->lcc, 060->nlm）
       const autoKohaClassCode = SCHEME_TO_KOHA_CODE[callScheme] || 'ccl';
       document.getElementById('f942ClassSource').value = autoKohaClassCode;
       renderHoldingsTable();
@@ -1421,10 +1446,10 @@
         lines.push(f020);
       }
 
-      // 040 編目來源（依是否勾選 RDA 決定是否帶入 $erda）
+      // 040 編目來源
       lines.push(includeRda ? '=040  \\\\$aNCL$bchi$cNCL$erda' : '=040  \\\\$aNCL$bchi$cNCL');
 
-      // 050 / 060 / 082 / 084 分類號
+      // 050 / 060 / 082 / 084(ncsclt 或 ncsbl) 分類號
       if (callNum) {
         if (callScheme === '050' || callScheme === '060') {
           const tag = callScheme;
@@ -1437,6 +1462,8 @@
           }
         } else if (callScheme === '082') {
           lines.push(`=082  04$a${callNum}$223`);
+        } else if (callScheme === '084-bcs') {
+          lines.push(`=084  \\\\$a${callNum}$2ncsbl`);
         } else {
           lines.push(`=084  \\\\$a${callNum}$2ncsclt`);
         }
@@ -1499,7 +1526,7 @@
         lines.push(`=300  \\\\$a${pText} ;`);
       }
 
-      // 336/337/338 RDA 內容/媒體/載體類型（依使用者勾選與語系切換輸出）
+      // 336/337/338 RDA 內容/媒體/載體類型
       if (includeRda) {
         if (rdaLang === 'en') {
           lines.push('=336  \\\\$atext$btxt$2rdacontent');
@@ -1512,7 +1539,7 @@
         }
       }
 
-      // 490 叢書項 (含 $v 集次/卷號)
+      // 490 叢書項
       if (series) {
         if (seriesVol) {
           lines.push(`=490  1\\$a${series} ;$v${seriesVol}`);
@@ -1733,7 +1760,7 @@
 
     /**
      * =========================================================================
-     * 6. 放大鏡校對工具（全螢幕無段縮放燈箱 + 局部跟隨放大鏡）
+     * 6. 放大鏡校對工具
      * =========================================================================
      */
     function applyModalZoom(newScale) {
@@ -1834,6 +1861,22 @@
       showToast('已載入台灣國圖 ISBD 範例（分類法自動設為 ccl）！');
     }
 
+    function loadDemoBcsCip() {
+      const sampleBcsText = [
+        '國家圖書館出版品預行編目(CIP)資料',
+        '華嚴五教章講義 / 釋見豪著. -- 初版. -- 嘉義市 : 香光書鄉, 2025.06',
+        '  416面 ; 21公分. -- (香光佛學叢書 ; 18)',
+        '  ISBN 978-986-6339-98-1 (平裝)',
+        '  1. 華嚴宗 2. 佛學義理',
+        '  524.3'
+      ].join('\n');
+
+      renderTextToPreviewCanvas(sampleBcsText);
+      document.getElementById('rawOcrText').value = sampleBcsText;
+      parseCipTextToForm(sampleBcsText);
+      showToast('已載入佛教圖書分類法範例（自動辨識為 084 $2ncsbl，Koha 942/952 $2 設為 bcs）！');
+    }
+
     function loadDemoMyCip() {
       const sampleMyText = [
         'Perpustakaan Negara Malaysia  Cataloguing-in-Publication Data',
@@ -1904,7 +1947,7 @@
 
     /**
      * =========================================================================
-     * 8. 全站服務使用統計計數器 (Google Apps Script + Google 試算表雲端同步 / 本機備援)
+     * 8. 全站服務使用統計計數器
      * =========================================================================
      */
     const DEFAULT_GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxjKYVXDwnl9u8VHP_g0FsYFoPkUiXn4a6uHBCwgraQ8-rnWTlcM-pG91sg4R3iMdEr/exec';
@@ -2052,26 +2095,6 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       fetchCloudUsageStats();
-
-      const gasInput = document.getElementById('gasWebhookInput');
-      if (gasInput) gasInput.value = getActiveGasUrl();
-
-      document.getElementById('btnToggleGasConfig')?.addEventListener('click', () => {
-        document.getElementById('gasConfigPanel')?.classList.toggle('hidden');
-      });
-
-      document.getElementById('btnSaveGasUrl')?.addEventListener('click', () => {
-        const val = (document.getElementById('gasWebhookInput')?.value || '').trim();
-        try {
-          if (val) {
-            localStorage.setItem(GAS_URL_STORAGE_KEY, val);
-          } else {
-            localStorage.removeItem(GAS_URL_STORAGE_KEY);
-          }
-        } catch (e) {}
-        fetchCloudUsageStats();
-        showToast(val ? '已儲存 Google Apps Script 網址並同步全站統計！' : '已清除網址並切回本機計數模式。');
-      });
       renderHoldingsTable();
       syncFormToMrk();
 
@@ -2255,6 +2278,7 @@
       });
 
       document.getElementById('btnLoadDemoTw').addEventListener('click', loadDemoTwCip);
+      document.getElementById('btnLoadDemoBcs').addEventListener('click', loadDemoBcsCip);
       document.getElementById('btnLoadDemoMy').addEventListener('click', loadDemoMyCip);
       document.getElementById('btnLoadDemoLc').addEventListener('click', loadDemoLcCip);
       document.getElementById('btnLoadDemoNlm').addEventListener('click', loadDemoNlmCip);
