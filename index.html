@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CIP2MARC Studio v8.7 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台（支援佛教分類法 ncsbl）</title>
+  <title>CIP2MARC Studio v8.8 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Tesseract.js v5 CDN (純瀏覽器本地 OCR) -->
@@ -49,7 +49,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">
-            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v8.7 支援中圖・佛教(ncsbl)・杜威・國會・醫學五大分類法</span>
+            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v8.8 CIP 辨識 ＋ 無 CIP 簡易原編工作台</span>
           </h1>
           <p class="text-xs text-slate-500 hidden sm:block">支援預行編目擷圖 OCR 自動轉檔，亦可直接填寫表單進行無 CIP 圖書原編（做中學 MARC 21 &amp; RDA）</p>
         </div>
@@ -117,7 +117,7 @@
   <!-- 主要內容區 -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-    <!-- 步驟 1：上傳 CIP 擷圖與 OCR 辨識（無 CIP 可直接跳至步驟 2 原編） -->
+    <!-- 步驟 1：上傳 CIP 擷圖與 OCR 辨識 -->
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
         <div>
@@ -390,42 +390,88 @@
         </div>
       </div>
 
-      <!-- 編目小教室：RDA 336 / 337 / 338 自動補全說明與開關 -->
-      <div class="bg-sky-50/70 rounded-xl border border-sky-200/90 p-4 space-y-3">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="flex items-start gap-2.5">
-            <span class="px-2 py-0.5 rounded bg-sky-700 text-white font-mono text-xs font-bold shrink-0 mt-0.5">RDA 336-338</span>
-            <div>
-              <h3 class="text-sm font-bold text-slate-800">編目小教室：RDA 內容 / 媒體 / 載體類型自動補全說明</h3>
-              <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                MARC 裡的 <code class="px-1 bg-white rounded border border-sky-200 font-mono text-sky-900">=336</code>（內容類型）、<code class="px-1 bg-white rounded border border-sky-200 font-mono text-sky-900">=337</code>（媒體類型）、<code class="px-1 bg-white rounded border border-sky-200 font-mono text-sky-900">=338</code>（載體類型）<strong>並非來自 CIP 圖片印刷字</strong>，而是系統依「單冊紙本圖書」RDA 規範自動帶入的標準欄位，協助您省去手動輸入時間。您可依本館編目規範自由決定是否保留或切換語系：
-              </p>
-            </div>
+      <!-- 編目小教室：定長欄 (LDR / 001 / 005 / 008) 與 RDA (336–338) 自動產生說明 -->
+      <div class="bg-sky-50/70 rounded-xl border border-sky-200/90 p-4 space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded bg-sky-800 text-white text-xs font-bold">編目小教室（做中學 MARC 21）</span>
+          <h3 class="text-sm font-bold text-slate-800">自動產生的固定長欄（LDR / 001 / 005 / 008）與 RDA 欄位說明</h3>
+        </div>
+
+        <!-- 第一部分：固定長欄解說與 008 出版國別／語文快選 -->
+        <div class="bg-white/90 rounded-lg border border-sky-200/80 p-3.5 space-y-3">
+          <div class="text-xs text-slate-600 leading-relaxed space-y-1">
+            <p class="font-bold text-slate-800">1. 前四行固定長欄是如何產生的？</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><code class="font-mono text-sky-900 font-semibold">=LDR</code>（記錄標示，24 碼）：標記書目屬性（<code>nam</code> 為文字類單行本、第 9 碼 <code>a</code> 代表 UTF-8 編碼）。前 5 碼長度與目次位址會在<strong>匯出 <code>.mrc</code> 時自動依實際位元組精準重算</strong>，編輯時保持預設即可。</li>
+              <li><code class="font-mono text-sky-900 font-semibold">=001</code> 與 <code class="font-mono text-sky-900 font-semibold">=005</code>：系統自動賦予的臨時控制號（如 <code>CIP202600001</code>）與目前建檔時間戳記（匯入 Koha 時會由系統自動分配正式 <code>biblionumber</code>）。</li>
+              <li><code class="font-mono text-sky-900 font-semibold">=008</code>（定長資料欄，40 碼）：系統自動組合「建檔日（前 6 碼）＋ <code>s</code> 單一出版年 ＋ 上方填寫的出版西元年 ＋ <strong>出版國別代碼（第 15–17 碼）</strong> ＋ <strong>語文代碼（第 35–37 碼）</strong>」。若書籍非台灣出版或非中文書，可直接於下方選單切換：</li>
+            </ul>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3 shrink-0 bg-white px-3 py-2 rounded-lg border border-sky-200">
-            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer">
-              <input type="checkbox" id="chkIncludeRda" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
-              <span>自動產生 336–338 與 040 $erda</span>
-            </label>
-            <select id="selRdaLang" class="text-xs px-2 py-1 rounded border border-slate-300 bg-slate-50 text-slate-700 font-medium focus:border-brand-500 focus:outline-none">
-              <option value="zh">中文術語（文字 / 無媒介 / 成冊）</option>
-              <option value="en">英文術語（text / unmediated / volume）</option>
-            </select>
+          <div class="flex flex-wrap items-center gap-4 pt-1 text-xs">
+            <div class="flex items-center gap-2">
+              <label for="sel008Country" class="font-semibold text-slate-700">008 出版國別（15–17 碼）：</label>
+              <select id="sel008Country" class="px-2.5 py-1 rounded border border-slate-300 bg-slate-50 font-mono text-slate-800 focus:border-brand-500 focus:outline-none">
+                <option value="ch ">ch  — 台灣 (Taiwan)</option>
+                <option value="my ">my  — 馬來西亞 (Malaysia)</option>
+                <option value="cc ">cc  — 中國大陸 (China)</option>
+                <option value="hk ">hk  — 香港 (Hong Kong)</option>
+                <option value="si ">si  — 新加坡 (Singapore)</option>
+                <option value="us ">us  — 美國 (United States)</option>
+                <option value="ja ">ja  — 日本 (Japan)</option>
+                <option value="xx ">xx  — 出版國別不詳</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="sel008Lang" class="font-semibold text-slate-700">008 語文代碼（35–37 碼）：</label>
+              <select id="sel008Lang" class="px-2.5 py-1 rounded border border-slate-300 bg-slate-50 font-mono text-slate-800 focus:border-brand-500 focus:outline-none">
+                <option value="chi">chi — 中文 (Chinese)</option>
+                <option value="eng">eng — 英文 (English)</option>
+                <option value="jpn">jpn — 日文 (Japanese)</option>
+                <option value="may">may — 馬來文 (Malay)</option>
+                <option value="san">san — 梵文 (Sanskrit)</option>
+                <option value="pli">pli — 巴利文 (Pali)</option>
+                <option value="tib">tib — 藏文 (Tibetan)</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <div class="pt-2 border-t border-sky-200/70 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
-          <span class="font-semibold text-slate-700">特殊資料替換速查（點擊複製代碼，可貼入下方 MRK 編輯區替換或加掛）：</span>
-          <button type="button" class="rda-preset-btn px-2 py-1 rounded bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 font-mono transition cursor-pointer" data-rda-snippet="=336  \\$a電腦程式$bcop$2rdacontent&#10;=337  \\$a電腦$bc$2rdamedia&#10;=338  \\$a電腦光碟$bcd$2rdacarrier">
-            📋 隨書附電腦光碟 (cop/c/cd)
-          </button>
-          <button type="button" class="rda-preset-btn px-2 py-1 rounded bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 font-mono transition cursor-pointer" data-rda-snippet="=336  \\$a口語$bspw$2rdacontent&#10;=337  \\$a音訊$bs$2rdamedia&#10;=338  \\$a音訊光碟$bsd$2rdacarrier">
-            📋 有聲書 / CD (spw/s/sd)
-          </button>
-          <button type="button" class="rda-preset-btn px-2 py-1 rounded bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 font-mono transition cursor-pointer" data-rda-snippet="=336  \\$a二維動態影像$btdi$2rdacontent&#10;=337  \\$a視訊$bv$2rdamedia&#10;=338  \\$a視訊光碟$bvd$2rdacarrier">
-            📋 視聽光碟 / DVD (tdi/v/vd)
-          </button>
+        <!-- 第二部分：RDA 336-338 說明與控制 -->
+        <div class="bg-white/90 rounded-lg border border-sky-200/80 p-3.5 space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="text-xs text-slate-600 leading-relaxed">
+              <p class="font-bold text-slate-800">2. RDA 內容 / 媒體 / 載體類型（336 / 337 / 338）從哪裡來？</p>
+              <p class="mt-0.5">
+                這三行<strong>並非來自 CIP 圖片印刷字</strong>，而是系統依「單冊紙本圖書」RDA 規範自動帶入的標準欄位，協助您省去手動輸入時間。您可依本館編目規範自由決定是否保留或切換語系：
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 shrink-0 bg-sky-50/70 px-3 py-2 rounded-lg border border-sky-200">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer">
+                <input type="checkbox" id="chkIncludeRda" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                <span>自動產生 336–338 與 040 $erda</span>
+              </label>
+              <select id="selRdaLang" class="text-xs px-2 py-1 rounded border border-slate-300 bg-white text-slate-700 font-medium focus:border-brand-500 focus:outline-none">
+                <option value="zh">中文術語（文字 / 無媒介 / 成冊）</option>
+                <option value="en">英文術語（text / unmediated / volume）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+            <span class="font-semibold text-slate-700">特殊資料替換速查（點擊複製代碼，可貼入下方 MRK 編輯區替換或加掛）：</span>
+            <button type="button" class="rda-preset-btn px-2 py-1 rounded bg-slate-50 hover:bg-sky-100 border border-sky-200 text-sky-900 font-mono transition cursor-pointer" data-rda-snippet="=336  \\$a電腦程式$bcop$2rdacontent&#10;=337  \\$a電腦$bc$2rdamedia&#10;=338  \\$a電腦光碟$bcd$2rdacarrier">
+              📋 隨書附電腦光碟 (cop/c/cd)
+            </button>
+            <button type="button" class="rda-preset-btn px-2 py-1 rounded bg-slate-50 hover:bg-sky-100 border border-sky-200 text-sky-900 font-mono transition cursor-pointer" data-rda-snippet="=336  \\$a口語$bspw$2rdacontent&#10;=337  \\$a音訊$bs$2rdamedia&#10;=338  \\$a音訊光碟$bsd$2rdacarrier">
+              📋 有聲書 / CD (spw/s/sd)
+            </button>
+            <button type="button" class="rda-preset-btn px-2 py-1 rounded bg-slate-50 hover:bg-sky-100 border border-sky-200 text-sky-900 font-mono transition cursor-pointer" data-rda-snippet="=336  \\$a二維動態影像$btdi$2rdacontent&#10;=337  \\$a視訊$bv$2rdamedia&#10;=338  \\$a視訊光碟$bvd$2rdacarrier">
+              📋 視聽光碟 / DVD (tdi/v/vd)
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1058,6 +1104,7 @@
       if (isCardFormat) {
         detectedFormat = 'AACR2 卡片式 CIP（如馬來西亞國圖）';
         callScheme = '082';
+        document.getElementById('sel008Country').value = 'my ';
 
         const contentLines = lines.filter(l => !/Perpustakaan Negara Malaysia|Cataloguing-in-Publication|Library of Congress/i.test(l));
 
@@ -1132,6 +1179,8 @@
           const alphaCallMatch = l.match(/^([A-Z]{1,3}\s?\d+(?:\.\d+)?(?:\s*\.[A-Z0-9]+)*)(?:\s+\d{4})?$/);
           if (alphaCallMatch) {
             callNum = cleanStr(alphaCallMatch[1]);
+            document.getElementById('sel008Country').value = 'us ';
+            document.getElementById('sel008Lang').value = 'eng';
             if (/^(?:Q[S-Z]|W[A-Z]?)\s?\d/i.test(callNum)) {
               callScheme = '060';
               detectedFormat = '美國醫學圖書館 NLM (060) 卡片式 CIP';
@@ -1151,6 +1200,8 @@
       } else {
         detectedFormat = '台灣國圖 ISBD 格式';
         callScheme = '084';
+        document.getElementById('sel008Country').value = 'ch ';
+        document.getElementById('sel008Lang').value = 'chi';
 
         const subjectLine = lines.find(l => /^1\.\s*(?:CST\s*:\s*)?[^\d]/.test(l));
         if (subjectLine) {
@@ -1278,7 +1329,6 @@
       document.getElementById('fSeriesVol').value = seriesVol;
       document.getElementById('fSubjects').value = subjects.join(' ; ');
 
-      // 自動連動更新 942 $2 與 952 $2 分類法代碼（084->ccl, 084-bcs->bcs, 082->ddc, 050->lcc, 060->nlm）
       const autoKohaClassCode = SCHEME_TO_KOHA_CODE[callScheme] || 'ccl';
       document.getElementById('f942ClassSource').value = autoKohaClassCode;
       renderHoldingsTable();
@@ -1429,6 +1479,8 @@
 
       const includeRda = document.getElementById('chkIncludeRda')?.checked ?? true;
       const rdaLang = document.getElementById('selRdaLang')?.value || 'zh';
+      const country008 = (document.getElementById('sel008Country')?.value || 'ch ').padEnd(3, ' ').slice(0, 3);
+      const lang008 = (document.getElementById('sel008Lang')?.value || 'chi').padEnd(3, ' ').slice(0, 3);
 
       const year4 = /^\d{4}/.test(pubYear) ? pubYear.slice(0, 4) : '    ';
       const lines = [];
@@ -1436,7 +1488,8 @@
       lines.push('=LDR  00000nam a2200000 i 4500');
       lines.push(`=001  ${controlNum}`);
       lines.push(`=005  ${timestamp}`);
-      lines.push(`=008  ${yymmdd}s${year4}    ch            000 0 chi d`);
+      // 008 標準 40 碼結構：00-05(建檔日) 06(s) 07-10(出版年) 11-14(空白) 15-17(出版國別3碼) 18-34(17碼) 35-37(語文3碼) 38-39( d)
+      lines.push(`=008  ${yymmdd}s${year4}    ${country008}            000 0 ${lang008} d`);
 
       // 020 ISBN
       if (isbn || binding) {
@@ -2014,439 +2067,4 @@
           badgeEl.textContent = '● 全站雲端即時同步中';
           if (hintEl) hintEl.textContent = '已連線至 Google 試算表全站計數器（統計所有使用者累計次數）';
         } else if (mode === 'syncing') {
-          badgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-brand-100 text-brand-700';
-          badgeEl.textContent = '↻ 正在同步雲端統計...';
-        } else {
-          badgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200/80 text-slate-600';
-          badgeEl.textContent = '本機計數模式';
-          if (hintEl) hintEl.textContent = '綁定 Google Apps Script 網址後，即可跨裝置同步全站所有使用者的「今日轉換次數」與「總轉換次數」';
-        }
-      }
-    }
-
-    async function fetchCloudUsageStats() {
-      const localStats = loadLocalUsageStats();
-      const gasUrl = getActiveGasUrl();
-
-      if (!gasUrl) {
-        renderUsageStats(localStats, 'local');
-        return;
-      }
-
-      renderUsageStats(localStats, 'syncing');
-      try {
-        const sep = gasUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${gasUrl}${sep}action=get&_t=${Date.now()}`, {
-          method: 'GET',
-          redirect: 'follow'
-        });
-        const data = await res.json();
-        if (data && typeof data.total !== 'undefined') {
-          const cloudStats = {
-            date: getTodayDateKey(),
-            today: Number(data.today) || 0,
-            total: Number(data.total) || 0
-          };
-          saveLocalUsageStats(cloudStats);
-          renderUsageStats(cloudStats, 'cloud');
-          return;
-        }
-      } catch (err) {
-        console.warn('雲端計數讀取失敗，暫以本機快取顯示：', err);
-      }
-      renderUsageStats(localStats, 'local');
-    }
-
-    async function incrementConversionCount(step = 1) {
-      const localStats = loadLocalUsageStats();
-      localStats.today += step;
-      localStats.total += step;
-      saveLocalUsageStats(localStats);
-
-      const gasUrl = getActiveGasUrl();
-      if (!gasUrl) {
-        renderUsageStats(localStats, 'local');
-        return;
-      }
-
-      renderUsageStats(localStats, 'syncing');
-      try {
-        const sep = gasUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${gasUrl}${sep}action=hit&step=${encodeURIComponent(step)}&_t=${Date.now()}`, {
-          method: 'GET',
-          redirect: 'follow'
-        });
-        const data = await res.json();
-        if (data && typeof data.total !== 'undefined') {
-          const cloudStats = {
-            date: getTodayDateKey(),
-            today: Number(data.today) || 0,
-            total: Number(data.total) || 0
-          };
-          saveLocalUsageStats(cloudStats);
-          renderUsageStats(cloudStats, 'cloud');
-          return;
-        }
-      } catch (err) {
-        console.warn('雲端計數累加失敗：', err);
-      }
-      renderUsageStats(localStats, 'local');
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      fetchCloudUsageStats();
-      renderHoldingsTable();
-      syncFormToMrk();
-
-      const dropZone = document.getElementById('dropZone');
-      const imageInput = document.getElementById('imageInput');
-      const previewWrapper = document.getElementById('previewWrapper');
-      const previewToolbar = document.getElementById('previewToolbar');
-      const previewImage = document.getElementById('previewImage');
-      const loupeLens = document.getElementById('loupeLens');
-      const manualOverlay = document.getElementById('manualCropOverlay');
-
-      dropZone.addEventListener('click', (e) => {
-        if (previewWrapper.contains(e.target) || previewToolbar.contains(e.target)) return;
-        imageInput.click();
-      });
-
-      document.getElementById('btnToggleLoupe').addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleLoupeMode();
-      });
-
-      document.getElementById('btnOpenZoomModal').addEventListener('click', (e) => {
-        e.stopPropagation();
-        openZoomModal();
-      });
-
-      previewWrapper.addEventListener('dblclick', (e) => {
-        e.stopPropagation();
-        openZoomModal();
-      });
-
-      document.getElementById('btnZoomIn').addEventListener('click', () => applyModalZoom(state.zoomScale + 0.35));
-      document.getElementById('btnZoomOut').addEventListener('click', () => applyModalZoom(state.zoomScale - 0.35));
-      document.getElementById('btnZoomReset').addEventListener('click', () => applyModalZoom(1.0));
-      document.getElementById('btnCloseZoomModal').addEventListener('click', closeZoomModal);
-
-      const zoomViewport = document.getElementById('zoomViewport');
-      zoomViewport.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const delta = e.deltaY < 0 ? 0.2 : -0.2;
-        applyModalZoom(state.zoomScale + delta);
-      }, { passive: false });
-
-      let isPanningZoom = false;
-      let panStartX = 0, panStartY = 0, scrollStartLeft = 0, scrollStartTop = 0;
-      zoomViewport.addEventListener('mousedown', (e) => {
-        isPanningZoom = true;
-        panStartX = e.clientX;
-        panStartY = e.clientY;
-        scrollStartLeft = zoomViewport.scrollLeft;
-        scrollStartTop = zoomViewport.scrollTop;
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (!isPanningZoom) return;
-        zoomViewport.scrollLeft = scrollStartLeft - (e.clientX - panStartX);
-        zoomViewport.scrollTop = scrollStartTop - (e.clientY - panStartY);
-      });
-      window.addEventListener('mouseup', () => {
-        isPanningZoom = false;
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !document.getElementById('zoomModal').classList.contains('hidden')) {
-          closeZoomModal();
-        }
-      });
-
-      previewWrapper.addEventListener('mousemove', (e) => {
-        if (!state.loupeActive || !state.currentImageDataUrl) return;
-        const rect = previewImage.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
-          loupeLens.classList.add('hidden');
-          return;
-        }
-
-        const zoomFactor = 2.6;
-        const lensSize = 160;
-        const half = lensSize / 2;
-
-        loupeLens.classList.remove('hidden');
-        loupeLens.style.left = `${x - half}px`;
-        loupeLens.style.top = `${y - half}px`;
-        loupeLens.style.backgroundImage = `url("${state.currentImageDataUrl}")`;
-        loupeLens.style.backgroundSize = `${rect.width * zoomFactor}px ${rect.height * zoomFactor}px`;
-        loupeLens.style.backgroundPosition = `${-(x * zoomFactor - half)}px ${-(y * zoomFactor - half)}px`;
-      });
-
-      previewWrapper.addEventListener('mouseleave', () => {
-        loupeLens.classList.add('hidden');
-      });
-
-      let isDraggingCrop = false;
-      let startX = 0, startY = 0;
-      previewWrapper.addEventListener('mousedown', (e) => {
-        e.stopPropagation();
-        if (state.loupeActive) return;
-        const rect = previewWrapper.getBoundingClientRect();
-        isDraggingCrop = true;
-        startX = e.clientX - rect.left;
-        startY = e.clientY - rect.top;
-        manualOverlay.style.left = `${startX}px`;
-        manualOverlay.style.top = `${startY}px`;
-        manualOverlay.style.width = '0px';
-        manualOverlay.style.height = '0px';
-        manualOverlay.classList.remove('hidden');
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (!isDraggingCrop) return;
-        const rect = previewWrapper.getBoundingClientRect();
-        const curX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-        const curY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
-        const x = Math.min(startX, curX);
-        const y = Math.min(startY, curY);
-        const w = Math.abs(curX - startX);
-        const h = Math.abs(curY - startY);
-        manualOverlay.style.left = `${x}px`;
-        manualOverlay.style.top = `${y}px`;
-        manualOverlay.style.width = `${w}px`;
-        manualOverlay.style.height = `${h}px`;
-      });
-
-      window.addEventListener('mouseup', (e) => {
-        if (!isDraggingCrop) return;
-        isDraggingCrop = false;
-        const rect = previewWrapper.getBoundingClientRect();
-        const curX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-        const curY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
-        const x = Math.min(startX, curX);
-        const y = Math.min(startY, curY);
-        const w = Math.abs(curX - startX);
-        const h = Math.abs(curY - startY);
-
-        if (w > 20 && h > 20) {
-          state.manualCropRect = {
-            xRatio: x / rect.width,
-            yRatio: y / rect.height,
-            wRatio: w / rect.width,
-            hRatio: h / rect.height
-          };
-          showToast('已手動鎖定單一 CIP 範圍，正在重新辨識...');
-          runOcrOnCurrentImage();
-        } else {
-          manualOverlay.classList.add('hidden');
-          state.manualCropRect = null;
-        }
-      });
-
-      imageInput.addEventListener('change', (e) => {
-        if (e.target.files[0]) handleImageFile(e.target.files[0]);
-      });
-
-      dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropZone.classList.add('border-brand-500', 'bg-brand-50/40');
-      });
-      dropZone.addEventListener('dragleave', () => {
-        dropZone.classList.remove('border-brand-500', 'bg-brand-50/40');
-      });
-      dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('border-brand-500', 'bg-brand-50/40');
-        if (e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
-      });
-
-      document.addEventListener('paste', (e) => {
-        const items = e.clipboardData?.items;
-        if (!items) return;
-        for (const item of items) {
-          if (item.type.startsWith('image/')) {
-            const file = item.getAsFile();
-            if (file) {
-              handleImageFile(file);
-              break;
-            }
-          }
-        }
-      });
-
-      document.getElementById('btnLoadDemoTw').addEventListener('click', loadDemoTwCip);
-      document.getElementById('btnLoadDemoBcs').addEventListener('click', loadDemoBcsCip);
-      document.getElementById('btnLoadDemoMy').addEventListener('click', loadDemoMyCip);
-      document.getElementById('btnLoadDemoLc').addEventListener('click', loadDemoLcCip);
-      document.getElementById('btnLoadDemoNlm').addEventListener('click', loadDemoNlmCip);
-      document.getElementById('btnRunOcr').addEventListener('click', runOcrOnCurrentImage);
-      document.getElementById('btnParseCipText').addEventListener('click', () => {
-        const rawVal = document.getElementById('rawOcrText').value;
-        if (rawVal && rawVal.trim()) {
-          parseCipTextToForm(rawVal);
-          incrementConversionCount(1);
-          showToast('已重新解析 CIP 文字至編目欄位！');
-        } else {
-          parseCipTextToForm(rawVal);
-        }
-      });
-
-      // 清空表單（開始無 CIP 新書原編）
-      document.getElementById('btnClearFormForOriginal').addEventListener('click', () => {
-        const textIds = [
-          'fTitle', 'fSubtitle', 'fUniformTitle', 'fAuthors', 'fRespStmt',
-          'fTranslators', 'fPubPlace', 'fPublisher', 'fPubYear', 'fEdition',
-          'fIsbn', 'fBinding', 'fCallNum', 'fPages', 'fSeries', 'fSeriesVol', 'fSubjects'
-        ];
-        textIds.forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.value = '';
-        });
-        document.getElementById('formatBadge').textContent = '模式：手動簡易原編';
-        document.getElementById('formatBadge').className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-        updateIsbnStatusBadge();
-        syncFormToMrk();
-        document.getElementById('fTitle').focus();
-        showToast('已清空書目欄位，請直接填寫書目資料進行原編！');
-      });
-
-      // RDA 開關與術語語系切換監聽
-      document.getElementById('chkIncludeRda').addEventListener('change', syncFormToMrk);
-      document.getElementById('selRdaLang').addEventListener('change', syncFormToMrk);
-
-      // 特殊資料 RDA 代碼速查複製按鈕
-      document.querySelectorAll('.rda-preset-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const snippet = btn.getAttribute('data-rda-snippet');
-          if (snippet) {
-            try {
-              await navigator.clipboard.writeText(snippet);
-              showToast('已複製該載體的 RDA 336–338 代碼！請直接貼入下方 MRK 編輯區替換或加掛。');
-            } catch (e) {
-              showToast('複製失敗，請手動選取或於 MRK 區修改。', 'error');
-            }
-          }
-        });
-      });
-
-      document.querySelectorAll('.bib-input').forEach(inp => {
-        inp.addEventListener('input', () => {
-          if (inp.id === 'fIsbn') updateIsbnStatusBadge();
-          if (inp.id === 'f942ClassSource') renderHoldingsTable();
-          syncFormToMrk();
-        });
-        inp.addEventListener('change', () => {
-          if (inp.id === 'fCallScheme') {
-            const code = SCHEME_TO_KOHA_CODE[inp.value] || 'ccl';
-            document.getElementById('f942ClassSource').value = code;
-            renderHoldingsTable();
-          }
-          syncFormToMrk();
-        });
-      });
-
-      document.getElementById('btnAddHolding').addEventListener('click', () => {
-        const last = state.holdings[state.holdings.length - 1] || {
-          homeBranch: 'MAIN',
-          holdingBranch: 'MAIN',
-          location: '',
-          collectionCode: '',
-          itemType: 'BK',
-          volume: '',
-          classSource: '',
-          price: ''
-        };
-        state.holdings.push({
-          barcode: '',
-          homeBranch: last.homeBranch,
-          holdingBranch: last.holdingBranch,
-          location: last.location,
-          collectionCode: last.collectionCode,
-          itemType: last.itemType,
-          callNumber: '',
-          volume: last.volume,
-          copyNumber: '',
-          classSource: last.classSource,
-          price: last.price
-        });
-        renderHoldingsTable();
-        syncFormToMrk();
-      });
-
-      document.getElementById('btnResetMrkFromForm').addEventListener('click', () => {
-        syncFormToMrk();
-        showToast('已依據上方表單重新產生 MRK！');
-      });
-
-      document.getElementById('btnCopyMrk').addEventListener('click', () => {
-        const mrk = document.getElementById('mrkEditor').value;
-        navigator.clipboard?.writeText(mrk);
-        showToast('已複製 MRK 內容至剪貼簿！');
-      });
-
-      document.getElementById('btnDownloadSingleMrc').addEventListener('click', () => {
-        const mrkText = document.getElementById('mrkEditor').value;
-        if (!mrkText.trim()) return;
-        const bin = compileMrkToIso2709(mrkText);
-        const title = cleanStr(document.getElementById('fTitle').value) || 'CIP_Record';
-        downloadBlob(new Blob([bin], { type: 'application/marc' }), `${title}_MARC21.mrc`);
-        incrementConversionCount(1);
-        showToast('已成功封裝並下載單筆標準 MARC 21 (.mrc) 檔案！');
-      });
-
-      document.getElementById('btnAddToBatch').addEventListener('click', () => {
-        const mrkText = document.getElementById('mrkEditor').value;
-        if (!mrkText.trim()) return;
-        const bin = compileMrkToIso2709(mrkText);
-        const title = cleanStr(document.getElementById('fTitle').value) || `未命名書目 #${state.seqCounter}`;
-        const isbn = cleanStr(document.getElementById('fIsbn').value);
-        const holdingCount = (mrkText.match(/^=952/gm) || []).length;
-
-        state.batchRecords.push({
-          id: Date.now(),
-          title,
-          isbn,
-          holdingCount,
-          mrkText,
-          binaryData: bin
-        });
-        state.seqCounter++;
-        renderBatchList();
-        showToast(`已將《${title}》加入待匯出書目籃！`);
-      });
-
-      document.getElementById('btnClearBatch').addEventListener('click', () => {
-        state.batchRecords = [];
-        renderBatchList();
-      });
-
-      document.getElementById('btnExportBatchMrc').addEventListener('click', () => {
-        if (state.batchRecords.length === 0) return;
-        const totalBytes = state.batchRecords.reduce((sum, r) => sum + r.binaryData.length, 0);
-        const merged = new Uint8Array(totalBytes);
-        let offset = 0;
-        for (const r of state.batchRecords) {
-          merged.set(r.binaryData, offset);
-          offset += r.binaryData.length;
-        }
-        const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-        downloadBlob(new Blob([merged], { type: 'application/marc' }), `CIP_Batch_${dateStr}_${state.batchRecords.length}筆.mrc`);
-        incrementConversionCount(state.batchRecords.length);
-        showToast(`已批次打包匯出 ${state.batchRecords.length} 筆書目為 .mrc 檔案！`);
-      });
-
-      document.getElementById('btnExportBatchMrk').addEventListener('click', () => {
-        if (state.batchRecords.length === 0) return;
-        const content = state.batchRecords.map(r => r.mrkText).join('\n\n');
-        const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-        downloadBlob(new Blob([content], { type: 'text/plain;charset=utf-8' }), `CIP_Batch_${dateStr}.mrk`);
-        incrementConversionCount(state.batchRecords.length);
-        showToast('已匯出全部 MRK 純文字檔！');
-      });
-    });
-  </script>
-</body>
-</html>
+          badgeEl.className = 'inline-flex items-center gap-1 px-2 py-0.5
