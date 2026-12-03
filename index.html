@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CIP2MARC Studio v8.9 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台</title>
+  <title>CIP2MARC Studio v9.0 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +31,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">
-            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v8.9 CIP 辨識 ＋ 無 CIP 簡易原編工作台</span>
+            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v9.0 CIP 辨識 ＋ 無 CIP 簡易原編工作台</span>
           </h1>
           <p class="text-xs text-slate-500 hidden sm:block">支援預行編目擷圖 OCR 自動轉檔，亦可直接填寫表單進行無 CIP 圖書原編（做中學 MARC 21 &amp; RDA）</p>
         </div>
@@ -124,7 +124,6 @@
             </p>
           </div>
 
-          <!-- OCR 語言模型與前處理控制列 -->
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
               <label for="selOcrLang" class="text-xs font-semibold text-slate-700">OCR 辨識語言模式：</label>
@@ -660,7 +659,6 @@
           .replace(/\n{3,}/g, '\n\n')
           .trim();
 
-        // 若選擇繁體中文優先模式，自動校正台灣國圖 CIP 常見形近誤字
         if (!selectedLangs.includes('chi_sim')) {
           cleaned = cleaned
             .replace(/车版/g, '初版')
@@ -784,10 +782,13 @@
             }
           }
         }
-        const pubMatch = fullJoined.match(/--\s*(?:([^:]+版)\s*--\s*)?([^:;]+)\s*:\s*([^,;]+)\s*,\s*(?:民)?(\d{3,4})/);
+
+        // 精準拆分版次 (250$a) 與出版項 (264$a/$b/$c)，防止版次混入出版地
+        const pubMatch = fullJoined.match(/--\s*(?:([^:;-]+版\.?)\s*--\s*)?([^:;-]+)\s*:\s*([^,;-]+)\s*,\s*(?:民)?(\d{3,4})/);
         if (pubMatch) {
-          if (pubMatch[1]) edition = cleanStr(pubMatch[1]);
-          pubPlace = cleanStr(pubMatch[2]); publisher = cleanStr(pubMatch[3]);
+          if (pubMatch[1]) edition = cleanStr(pubMatch[1].replace(/\.$/, ''));
+          pubPlace = cleanStr(pubMatch[2]);
+          publisher = cleanStr(pubMatch[3]);
           let yr = pubMatch[4]; if (yr.length === 3) yr = String(parseInt(yr, 10) + 1911); pubYear = yr;
         }
         const pageMatch = fullJoined.match(/(\d+\s*(?:面|頁|冊))/); if (pageMatch) pages = cleanStr(pageMatch[1]);
@@ -904,7 +905,7 @@
         lines.push(f245);
       }
 
-      if (edition) lines.push(`=250  \\\\$a${edition}.`);
+      if (edition) lines.push(`=250  \\\\$a${edition.replace(/\.$/, '')}.`);
       if (pubPlace || publisher || pubYear) lines.push(`=264  \\1$a${pubPlace || '[出版地不詳]'} :$b${publisher || '[出版者不詳]'},$c${pubYear || '[出版年不詳]'}.`);
       if (pages) lines.push(`=300  \\\\$a${/^\d+$/.test(pages) ? `${pages}面` : pages} ;`);
 
@@ -1021,7 +1022,6 @@
       document.getElementById('btnRunOcr').disabled = false;
     }
 
-    // 動態量測文字最長寬度，自動撐開畫布與外框，確保長文字（如初版、出版年）絕不超出框外
     function renderTextToPreviewCanvas(sampleText) {
       const lines = sampleText.split('\n');
       const canvas = document.createElement('canvas');
