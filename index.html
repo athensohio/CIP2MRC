@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CIP2MARC Studio v8.4 — 多國預行編目 (CIP) 擷圖 OCR 轉 MARC 21 工作台（含放大鏡檢視 &amp; Koha 942/952）</title>
+  <title>CIP2MARC Studio v8.5 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Tesseract.js v5 CDN (純瀏覽器本地 OCR) -->
@@ -49,9 +49,9 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">
-            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v8.4 放大鏡校對＋全站雲端統計＋四大分類法 &amp; 942/952 ($2)</span>
+            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v8.5 CIP 辨識 ＋ 無 CIP 簡易原編工作台</span>
           </h1>
-          <p class="text-xs text-slate-500 hidden sm:block">支援台灣國圖 ISBD 與馬來西亞／英美 AACR2 卡片式 CIP（繁中・簡中・英文 OCR）</p>
+          <p class="text-xs text-slate-500 hidden sm:block">支援預行編目擷圖 OCR 自動轉檔，亦可直接填寫表單進行無 CIP 圖書原編（做中學 MARC 21 &amp; RDA）</p>
         </div>
       </div>
 
@@ -74,7 +74,6 @@
 
   <!-- 原圖高解析度放大檢視燈箱 (Lightbox Modal) -->
   <div id="zoomModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex flex-col">
-    <!-- 燈箱頂部工具列 -->
     <div class="bg-slate-900/95 border-b border-slate-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-slate-200 shrink-0">
       <div class="flex items-center gap-2.5">
         <span class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center">
@@ -110,7 +109,6 @@
       </div>
     </div>
 
-    <!-- 燈箱圖片可捲動/拖曳檢視區 -->
     <div id="zoomViewport" class="flex-1 overflow-auto flex items-center justify-center p-6 cursor-grab active:cursor-grabbing select-none">
       <img id="zoomModalImage" src="" alt="CIP 高解析度放大檢視" draggable="false" class="max-w-none rounded-lg shadow-2xl bg-white transition-transform duration-100 origin-center" />
     </div>
@@ -119,13 +117,14 @@
   <!-- 主要內容區 -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-    <!-- 步驟 1：上傳 CIP 擷圖與 OCR 辨識 -->
+    <!-- 步驟 1：上傳 CIP 擷圖與 OCR 辨識（無 CIP 可直接跳至步驟 2 原編） -->
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 text-xs font-bold flex items-center justify-center">1</span>
             匯入 CIP 預行編目擷圖或貼上文字
+            <span class="text-xs font-normal text-slate-500">（若書籍無 CIP，可略過此步直接至下方「步驟 2」填表原編）</span>
           </h2>
           <p class="text-xs sm:text-sm text-slate-500 mt-1">
             支援拖曳圖片、點擊上傳，或直接按 <kbd class="px-1.5 py-0.5 text-xs bg-slate-100 border border-slate-300 rounded">Ctrl + V</kbd> / <kbd class="px-1.5 py-0.5 text-xs bg-slate-100 border border-slate-300 rounded">Cmd + V</kbd> 貼上剪貼簿擷圖（已內建繁中、簡中、英文三語辨識）。
@@ -154,7 +153,7 @@
           <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/70 hover:bg-brand-50/30 rounded-xl p-5 text-center cursor-pointer transition-all flex flex-col items-center justify-center min-h-[340px] relative overflow-hidden group">
             <input type="file" id="imageInput" accept="image/*" class="hidden" />
 
-            <!-- 放大鏡懸浮工具按鈕群（有圖片時顯示） -->
+            <!-- 放大鏡懸浮工具按鈕群 -->
             <div id="previewToolbar" class="hidden absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
               <button id="btnToggleLoupe" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/85 text-white hover:bg-brand-600 shadow-md backdrop-blur-xs transition cursor-pointer" title="開啟局部跟隨放大鏡">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -182,9 +181,7 @@
 
             <div id="previewWrapper" class="hidden relative inline-block select-none mt-5">
               <img id="previewImage" src="" alt="CIP 預覽" draggable="false" class="max-h-[420px] w-full object-contain rounded-lg shadow-xs block" />
-              <!-- 局部跟隨放大鏡圓形鏡片 -->
               <div id="loupeLens" class="hidden pointer-events-none absolute w-40 h-40 rounded-full border-4 border-brand-500 shadow-2xl bg-no-repeat z-30"></div>
-              <!-- 手動框選裁切遮罩 -->
               <div id="manualCropOverlay" class="hidden absolute border-2 border-brand-500 bg-brand-500/15 pointer-events-none rounded-xs">
                 <span class="absolute -top-5 left-0 bg-brand-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-t">鎖定此 CIP 框</span>
               </div>
@@ -239,7 +236,6 @@
 
         <!-- 右側：OCR 辨識原始文字與結構解析觸發 -->
         <div class="lg:col-span-6 flex flex-col gap-3">
-          <!-- OCR 人工校對提醒橫幅 -->
           <div class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
             <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
@@ -265,21 +261,24 @@
       </div>
     </section>
 
-    <!-- 步驟 2：書目欄位校對與 Koha 942 / 952 館藏段設定 -->
+    <!-- 步驟 2：書目欄位校對 / 簡易原編與 Koha 942 / 952 館藏段設定 -->
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 text-xs font-bold flex items-center justify-center">2</span>
-            編目欄位校對與 Koha 館藏設定 (942 / 952)
+            編目欄位校對／無 CIP 簡易原編，與 Koha 館藏設定 (942 / 952)
           </h2>
           <p class="text-xs text-slate-500 mt-1">
-            支援中圖法 (084)、杜威 (082)、美國國會 LCC (050) 與美國醫學圖書館 NLM (060)，並自動連動 Koha 942 $2 與 952 $2 分類法來源代碼（ccl / ddc / lcc / nlm）。
+            沒有 CIP 的自印書、報告或舊書，可直接依下方格子填寫書目資料，系統會自動套用 ISBD 標點與機讀格式；並支援四大分類法與 Koha 942/952 連動。
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btnClearFormForOriginal" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer" title="清空所有書目欄位，方便從頭輸入無 CIP 新書">
+            清空表單（開始新書原編）
+          </button>
           <span id="formatBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
-            格式偵測：待解析
+            模式：待解析／手動原編
           </span>
           <span id="isbnBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
             ISBN 狀態：尚未輸入
@@ -368,7 +367,7 @@
           <input type="text" id="fSubjects" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-brand-500 focus:outline-none" placeholder="例如：Chinese prose literature ; Travel--Asia" />
         </div>
 
-        <!-- Koha 942 書目層級館藏設定（含 942 $2 分類法來源代碼） -->
+        <!-- Koha 942 書目層級館藏設定 -->
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Koha 館藏類型 (942 $c)</label>
           <input type="text" id="f942ItemType" value="BK" class="bib-input font-mono w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-brand-500 focus:outline-none" placeholder="例如：BK（留空不輸出）" />
@@ -387,7 +386,47 @@
         </div>
       </div>
 
-      <!-- 952 館藏段管理區（支援一書多複本，包含 $c 館藏位置、$2 分類法代碼與 $8 館藏代碼） -->
+      <!-- 編目小教室：RDA 336 / 337 / 338 自動補全說明與開關 -->
+      <div class="bg-sky-50/70 rounded-xl border border-sky-200/90 p-4 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <span class="px-2 py-0.5 rounded bg-sky-700 text-white font-mono text-xs font-bold shrink-0 mt-0.5">RDA 336-338</span>
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">編目小教室：RDA 內容 / 媒體 / 載體類型自動補全說明</h3>
+              <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                MARC 裡的 <code class="px-1 bg-white rounded border border-sky-200 font-mono text-sky-900">=336</code>（內容類型）、<code class="px-1 bg-white rounded border border-sky-200 font-mono text-sky-900">=337</code>（媒體類型）、<code class="px-1 bg-white rounded border border-sky-200 font-mono text-sky-900">=338</code>（載體類型）<strong>並非來自 CIP 圖片印刷字</strong>，而是系統依「單冊紙本圖書」RDA 規範自動帶入的標準欄位，協助您省去手動輸入時間。您可依本館編目規範自由決定是否保留或切換語系：
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0 bg-white px-3 py-2 rounded-lg border border-sky-200">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="chkIncludeRda" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+              <span>自動產生 336–338 與 040 $erda</span>
+            </label>
+            <select id="selRdaLang" class="text-xs px-2 py-1 rounded border border-slate-300 bg-slate-50 text-slate-700 font-medium focus:border-brand-500 focus:outline-none">
+              <option value="zh">中文術語（文字 / 無媒介 / 成冊）</option>
+              <option value="en">英文術語（text / unmediated / volume）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 特殊資料類型替換速查（可點擊複製直接貼入下方 MRK 編輯框） -->
+        <div class="pt-2 border-t border-sky-200/70 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+          <span class="font-semibold text-slate-700">特殊資料替換速查（點擊複製代碼，可貼入下方 MRK 編輯區替換或加掛）：</span>
+          <button type="button" class="rda-preset-btn px-2 py-1 rounded bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 font-mono transition cursor-pointer" data-rda-snippet="=336  \\$a電腦程式$bcop$2rdacontent&#10;=337  \\$a電腦$bc$2rdamedia&#10;=338  \\$a電腦光碟$bcd$2rdacarrier">
+            📋 隨書附電腦光碟 (cop/c/cd)
+          </button>
+          <button type="button" class="rda-preset-btn px-2 py-1 rounded bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 font-mono transition cursor-pointer" data-rda-snippet="=336  \\$a口語$bspw$2rdacontent&#10;=337  \\$a音訊$bs$2rdamedia&#10;=338  \\$a音訊光碟$bsd$2rdacarrier">
+            📋 有聲書 / CD (spw/s/sd)
+          </button>
+          <button type="button" class="rda-preset-btn px-2 py-1 rounded bg-white hover:bg-sky-100 border border-sky-200 text-sky-900 font-mono transition cursor-pointer" data-rda-snippet="=336  \\$a二維動態影像$btdi$2rdacontent&#10;=337  \\$a視訊$bv$2rdamedia&#10;=338  \\$a視訊光碟$bvd$2rdacarrier">
+            📋 視聽光碟 / DVD (tdi/v/vd)
+          </button>
+        </div>
+      </div>
+
+      <!-- 952 館藏段管理區（支援一書多複本） -->
       <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -509,7 +548,7 @@
 
   </main>
 
-  <!-- 服務使用統計區塊（置於頁尾上方，支援 Google Sheets 雲端全站統計 + 本機備援） -->
+  <!-- 服務使用統計區塊 -->
   <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-6">
     <div class="bg-slate-100/80 border border-slate-200/80 rounded-2xl py-6 px-4 text-center shadow-2xs relative">
       <div class="flex items-center justify-center gap-2 mb-3">
@@ -563,7 +602,7 @@
 
     const state = {
       currentImageDataUrl: null,
-      manualCropRect: null, // { xRatio, yRatio, wRatio, hRatio }
+      manualCropRect: null,
       loupeActive: false,
       zoomScale: 1.5,
       holdings: [
@@ -577,7 +616,7 @@
           callNumber: '',
           volume: '',
           copyNumber: '',
-          classSource: '', // 留空時自動跟隨 942 $2 / 分類法選擇
+          classSource: '',
           price: ''
         }
       ],
@@ -985,7 +1024,6 @@
       const isbnMatch = text.match(/ISBN[ \t]*[:：]?[ \t]*([0-9Xx\-–— \t]{10,22})(?:\(([^)\r\n]+)\))?/i);
       if (isbnMatch) {
         let rawDigits = isbnMatch[1].replace(/[^0-9Xx]/g, '').toUpperCase();
-        // 若是 978/979 開頭的 13 碼 ISBN，精準截取前 13 碼，防止後面粘連其他數字
         if (/^97[89]/.test(rawDigits) && rawDigits.length >= 13) {
           rawDigits = rawDigits.slice(0, 13);
         }
@@ -1216,7 +1254,6 @@
       document.getElementById('fSeriesVol').value = seriesVol;
       document.getElementById('fSubjects').value = subjects.join(' ; ');
 
-      // 自動連動更新 942 $2 與 952 $2 分類法代碼（084->ccl, 082->ddc, 050->lcc, 060->nlm）
       const autoKohaClassCode = SCHEME_TO_KOHA_CODE[callScheme] || 'ccl';
       document.getElementById('f942ClassSource').value = autoKohaClassCode;
       renderHoldingsTable();
@@ -1365,6 +1402,9 @@
       const seriesVol = cleanStr(document.getElementById('fSeriesVol').value);
       const subjects = document.getElementById('fSubjects').value.split(/[;；]+/).map(cleanStr).filter(Boolean);
 
+      const includeRda = document.getElementById('chkIncludeRda')?.checked ?? true;
+      const rdaLang = document.getElementById('selRdaLang')?.value || 'zh';
+
       const year4 = /^\d{4}/.test(pubYear) ? pubYear.slice(0, 4) : '    ';
       const lines = [];
 
@@ -1381,8 +1421,8 @@
         lines.push(f020);
       }
 
-      // 040 編目來源
-      lines.push('=040  \\\\$aNCL$bchi$cNCL$erda');
+      // 040 編目來源（依是否勾選 RDA 決定是否帶入 $erda）
+      lines.push(includeRda ? '=040  \\\\$aNCL$bchi$cNCL$erda' : '=040  \\\\$aNCL$bchi$cNCL');
 
       // 050 / 060 / 082 / 084 分類號
       if (callNum) {
@@ -1459,10 +1499,18 @@
         lines.push(`=300  \\\\$a${pText} ;`);
       }
 
-      // 336/337/338 RDA 內容/媒體/載體類型
-      lines.push('=336  \\\\$a文字$btxt$2rdacontent');
-      lines.push('=337  \\\\$a無媒介$bn$2rdamedia');
-      lines.push('=338  \\\\$a成冊$bnc$2rdacarrier');
+      // 336/337/338 RDA 內容/媒體/載體類型（依使用者勾選與語系切換輸出）
+      if (includeRda) {
+        if (rdaLang === 'en') {
+          lines.push('=336  \\\\$atext$btxt$2rdacontent');
+          lines.push('=337  \\\\$aunmediated$bn$2rdamedia');
+          lines.push('=338  \\\\$avolume$bnc$2rdacarrier');
+        } else {
+          lines.push('=336  \\\\$a文字$btxt$2rdacontent');
+          lines.push('=337  \\\\$a無媒介$bn$2rdamedia');
+          lines.push('=338  \\\\$a成冊$bnc$2rdacarrier');
+        }
+      }
 
       // 490 叢書項 (含 $v 集次/卷號)
       if (series) {
@@ -1503,7 +1551,7 @@
         lines.push(f942);
       }
 
-      // 952 館藏段 (支援多筆複本，含 $c 館藏位置、$h 部冊號、$o 索書號、$t 複本號、$2 分類法代碼與 $8 館藏代碼)
+      // 952 館藏段
       for (const h of state.holdings) {
         const bc = cleanStr(h.barcode);
         const hb = cleanStr(h.homeBranch);
@@ -1894,9 +1942,7 @@
           stats.today = parsed.date === todayKey ? (Number(parsed.today) || 0) : 0;
           stats.date = todayKey;
         }
-      } catch (e) {
-        // ignore
-      }
+      } catch (e) {}
       return stats;
     }
 
@@ -1907,9 +1953,7 @@
           today: Number(stats.today) || 0,
           total: Number(stats.total) || 0
         }));
-      } catch (e) {
-        // ignore
-      }
+      } catch (e) {}
     }
 
     function renderUsageStats(stats, mode = 'local') {
@@ -2224,6 +2268,44 @@
         } else {
           parseCipTextToForm(rawVal);
         }
+      });
+
+      // 清空表單（開始無 CIP 新書原編）
+      document.getElementById('btnClearFormForOriginal').addEventListener('click', () => {
+        const textIds = [
+          'fTitle', 'fSubtitle', 'fUniformTitle', 'fAuthors', 'fRespStmt',
+          'fTranslators', 'fPubPlace', 'fPublisher', 'fPubYear', 'fEdition',
+          'fIsbn', 'fBinding', 'fCallNum', 'fPages', 'fSeries', 'fSeriesVol', 'fSubjects'
+        ];
+        textIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        document.getElementById('formatBadge').textContent = '模式：手動簡易原編';
+        document.getElementById('formatBadge').className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        updateIsbnStatusBadge();
+        syncFormToMrk();
+        document.getElementById('fTitle').focus();
+        showToast('已清空書目欄位，請直接填寫書目資料進行原編！');
+      });
+
+      // RDA 開關與術語語系切換監聽
+      document.getElementById('chkIncludeRda').addEventListener('change', syncFormToMrk);
+      document.getElementById('selRdaLang').addEventListener('change', syncFormToMrk);
+
+      // 特殊資料 RDA 代碼速查複製按鈕
+      document.querySelectorAll('.rda-preset-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const snippet = btn.getAttribute('data-rda-snippet');
+          if (snippet) {
+            try {
+              await navigator.clipboard.writeText(snippet);
+              showToast('已複製該載體的 RDA 336–338 代碼！請直接貼入下方 MRK 編輯區替換或加掛。');
+            } catch (e) {
+              showToast('複製失敗，請手動選取或於 MRK 區修改。', 'error');
+            }
+          }
+        });
       });
 
       document.querySelectorAll('.bib-input').forEach(inp => {
