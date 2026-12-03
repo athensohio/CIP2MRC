@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CIP2MARC Studio v8.8 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台</title>
+  <title>CIP2MARC Studio v8.9 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,13 +31,13 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">
-            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v8.8 CIP 辨識 ＋ 無 CIP 簡易原編工作台</span>
+            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v8.9 CIP 辨識 ＋ 無 CIP 簡易原編工作台</span>
           </h1>
           <p class="text-xs text-slate-500 hidden sm:block">支援預行編目擷圖 OCR 自動轉檔，亦可直接填寫表單進行無 CIP 圖書原編（做中學 MARC 21 &amp; RDA）</p>
         </div>
       </div>
       <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-        <span>🛡️ 繁・簡・英 本地 OCR・資料不離機</span>
+        <span>🛡️ 本地 OCR・資料不離機</span>
       </span>
     </div>
   </header>
@@ -80,7 +80,7 @@
             匯入 CIP 預行編目擷圖或貼上文字
             <span class="text-xs font-normal text-slate-500">（若書籍無 CIP，可略過此步直接至下方「步驟 2」填表原編）</span>
           </h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">支援拖曳圖片、點擊上傳，或直接按 Ctrl + V / Cmd + V 貼上剪貼簿擷圖（繁中・簡中・英文三語辨識）。</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">支援拖曳圖片、點擊上傳，或直接按 Ctrl + V / Cmd + V 貼上剪貼簿擷圖。</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -124,20 +124,32 @@
             </p>
           </div>
 
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-            <div class="space-y-1.5">
-              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                <input type="checkbox" id="chkCropBox" checked class="rounded border-slate-300 text-brand-600" />
-                <span>自動偵測並只裁切「單一」CIP 外框</span>
-              </label>
-              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                <input type="checkbox" id="chkPreprocess" checked class="rounded border-slate-300 text-brand-600" />
-                <span>自動灰階與二值化增強（提升印刷字辨識）</span>
-              </label>
+          <!-- OCR 語言模型與前處理控制列 -->
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+              <label for="selOcrLang" class="text-xs font-semibold text-slate-700">OCR 辨識語言模式：</label>
+              <select id="selOcrLang" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-medium">
+                <option value="chi_tra+eng" selected>繁體中文＋英文（台灣國圖／港澳推薦，避免簡體誤判）</option>
+                <option value="chi_tra+chi_sim+eng">繁中＋簡中＋英文三語（馬來西亞／簡體書適用）</option>
+                <option value="eng">純英文（歐美 LCC / NLM 適用）</option>
+              </select>
             </div>
-            <button id="btnRunOcr" type="button" disabled class="px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 cursor-pointer">
-              重新執行 OCR 辨識
-            </button>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="space-y-1.5">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="chkCropBox" checked class="rounded border-slate-300 text-brand-600" />
+                  <span>自動偵測並只裁切「單一」CIP 外框</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="chkPreprocess" checked class="rounded border-slate-300 text-brand-600" />
+                  <span>自動灰階與二值化增強（提升印刷字辨識）</span>
+                </label>
+              </div>
+              <button id="btnRunOcr" type="button" disabled class="px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 cursor-pointer">
+                重新執行 OCR 辨識
+              </button>
+            </div>
           </div>
 
           <div id="lowResWarningBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs">
@@ -624,13 +636,16 @@
       if (!state.currentImageDataUrl || typeof Tesseract === 'undefined') return;
       const pBox = document.getElementById('ocrProgressBox'), sTxt = document.getElementById('ocrStatusText'), pTxt = document.getElementById('ocrPercentText'), pBar = document.getElementById('ocrProgressBar'), btn = document.getElementById('btnRunOcr'), lrBox = document.getElementById('lowResWarningBox');
       lrBox.classList.add('hidden'); pBox.classList.remove('hidden'); btn.disabled = true;
+
+      const selectedLangs = (document.getElementById('selOcrLang')?.value || 'chi_tra+eng').split('+');
+
       try {
         const prep = await preprocessImage(state.currentImageDataUrl, { autoCrop: document.getElementById('chkCropBox').checked, enhance: document.getElementById('chkPreprocess').checked });
         if (prep.isLowRes) {
           document.getElementById('lowResWarningText').textContent = `偵測到 CIP 區域解析度偏低（僅 ${prep.origW} × ${prep.origH} px），建議重新擷取清晰圖片。`;
           lrBox.classList.remove('hidden');
         }
-        const worker = await Tesseract.createWorker(['chi_tra', 'chi_sim', 'eng'], 1, {
+        const worker = await Tesseract.createWorker(selectedLangs, 1, {
           logger: (m) => {
             if (m.status) sTxt.textContent = m.status;
             if (typeof m.progress === 'number') { const pct = Math.round(m.progress * 100); pTxt.textContent = `${pct}%`; pBar.style.width = `${pct}%`; }
@@ -638,7 +653,21 @@
         });
         const { data: { text } } = await worker.recognize(prep.dataUrl);
         await worker.terminate();
-        const cleaned = text.replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2').replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2').replace(/\n{3,}/g, '\n\n').trim();
+
+        let cleaned = text
+          .replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2')
+          .replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+
+        // 若選擇繁體中文優先模式，自動校正台灣國圖 CIP 常見形近誤字
+        if (!selectedLangs.includes('chi_sim')) {
+          cleaned = cleaned
+            .replace(/车版/g, '初版')
+            .replace(/图书馆/g, '圖書館')
+            .replace(/出版品预行编目/g, '出版品預行編目');
+        }
+
         document.getElementById('rawOcrText').value = cleaned;
         parseCipTextToForm(cleaned);
         incrementConversionCount(1);
@@ -992,13 +1021,31 @@
       document.getElementById('btnRunOcr').disabled = false;
     }
 
+    // 動態量測文字最長寬度，自動撐開畫布與外框，確保長文字（如初版、出版年）絕不超出框外
     function renderTextToPreviewCanvas(sampleText) {
-      const lines = sampleText.split('\n'), canvas = document.createElement('canvas');
-      canvas.width = 760; canvas.height = Math.max(280, 60 + lines.length * 32);
+      const lines = sampleText.split('\n');
+      const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
-      ctx.fillStyle = '#0f172a'; ctx.font = '17px "Noto Sans TC", sans-serif';
+      const fontStr = '17px "Noto Sans TC", sans-serif';
+      ctx.font = fontStr;
+
+      let maxLineW = 680;
+      for (const line of lines) {
+        const w = ctx.measureText(line).width;
+        if (w > maxLineW) maxLineW = w;
+      }
+
+      canvas.width = Math.ceil(maxLineW + 84);
+      canvas.height = Math.max(280, 64 + lines.length * 32);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = fontStr;
       lines.forEach((line, i) => ctx.fillText(line, 40, 58 + i * 31));
       setPreviewImageUrl(canvas.toDataURL('image/png'));
     }
