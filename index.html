@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CIP2MARC Studio v9.1 — 預行編目 (CIP) 辨識與簡易原編轉 MARC 21 工作台</title>
+  <title>CIP2MARC Studio v9.2 — 預行編目 (CIP) 辨識、Webcam 拍照與簡易原編轉 MARC 21 工作台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,13 +27,13 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">
-            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v9.1 CIP 辨識 ＋ 無 CIP 簡易原編工作台</span>
+            CIP2MARC Studio <span class="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 text-brand-700 ml-1">v9.2 CIP 辨識 ＋ Webcam 即時拍圖 ＋ 簡易原編工作台</span>
           </h1>
-          <p class="text-xs text-slate-500 hidden sm:block">支援預行編目擷圖 OCR 自動轉檔，亦可直接填寫表單進行無 CIP 圖書原編（做中學 MARC 21 &amp; RDA）</p>
+          <p class="text-xs text-slate-500 hidden sm:block">支援預行編目擷圖、Webcam／高拍儀即時拍照 OCR 自動轉檔，亦可直接填寫表單進行無 CIP 圖書原編</p>
         </div>
       </div>
       <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -64,26 +64,29 @@
       </div>
     </div>
     <div id="zoomViewport" class="flex-1 overflow-auto flex items-center justify-center p-6 cursor-grab active:cursor-grabbing select-none">
-      <img id="zoomModalImage" src="" alt="CIP 放大檢視" draggable="false" class="max-w-none rounded-lg shadow-2xl bg-white transition-transform duration-100 origin-center" />
+      <img id="zoomModalImage" src="" alt="CIP 放大檢視" draggable="false" class="max-w-none rounded-lg shadow-2xl bg-white transition-transform duration-100 origin-center">
     </div>
   </div>
 
   <!-- 主要內容區 -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-    <!-- 步驟 1：匯入 CIP 與 OCR（左側加寬至 7/12 ≈ 58%） -->
+    <!-- 步驟 1：匯入 CIP 與 OCR -->
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 text-xs font-bold flex items-center justify-center">1</span>
-            匯入 CIP 預行編目擷圖或貼上文字
+            匯入 CIP 預行編目擷圖、Webcam 拍照或貼上文字
             <span class="text-xs font-normal text-slate-500">（若書籍無 CIP，可略過此步直接至下方「步驟 2」填表原編）</span>
           </h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">支援拖曳圖片、點擊上傳，或直接按 Ctrl + V / Cmd + V 貼上剪貼簿擷圖。</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">支援開啟 Webcam／高拍儀直接拍書本版權頁、拖曳圖片、點擊上傳，或直接按 Ctrl + V 貼上擷圖。</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btnStartWebcam" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition cursor-pointer">
+            📷 開啟 Webcam / 高拍儀拍照
+          </button>
           <button id="btnLoadDemoTw" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 cursor-pointer">範例 1：台灣國圖 (ccl)</button>
           <button id="btnLoadDemoBcs" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 cursor-pointer">範例 2：佛教分類法 (ncsbl)</button>
           <button id="btnLoadDemoMy" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 cursor-pointer">範例 3：杜威 (ddc)</button>
@@ -93,12 +96,16 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- 左側圖片預覽與 OCR 控制區（佔 7 欄，約 58.3%） -->
+        <!-- 左側圖片預覽、Webcam 即時取景與 OCR 控制區（佔 7 欄） -->
         <div class="lg:col-span-7 flex flex-col gap-3">
           <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/70 rounded-xl p-5 text-center cursor-pointer flex flex-col items-center justify-center min-h-[380px] relative overflow-hidden">
-            <input type="file" id="imageInput" accept="image/*" class="hidden" />
+            <input type="file" id="imageInput" accept="image/*" class="hidden">
 
+            <!-- 圖片檢視懸浮工具列 -->
             <div id="previewToolbar" class="hidden absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+              <button id="btnReopenWebcam" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-md cursor-pointer">
+                <span>📷 重拍</span>
+              </button>
               <button id="btnToggleLoupe" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/85 text-white hover:bg-brand-600 shadow-md cursor-pointer">
                 <span>🔍 跟隨放大鏡</span>
               </button>
@@ -107,13 +114,43 @@
               </button>
             </div>
 
-            <div id="uploadPlaceholder" class="space-y-2">
-              <p class="text-sm font-semibold text-slate-700">📷 點擊上傳、拖曳或貼上 CIP 圖片</p>
+            <!-- 預設上傳提示 -->
+            <div id="uploadPlaceholder" class="space-y-3">
+              <p class="text-sm font-semibold text-slate-700">📷 點擊上傳、拖曳貼上 CIP 圖片，或點擊上方「開啟 Webcam / 高拍儀拍照」</p>
               <p class="text-xs text-slate-400">自動支援台灣國圖、佛教圖書 (ncsbl)、馬來西亞／英美卡片式 CIP 格式</p>
             </div>
 
+            <!-- Webcam 即時取景框 -->
+            <div id="webcamContainer" class="hidden w-full flex flex-col items-center gap-3 z-20 cursor-default">
+              <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white px-3 py-2 rounded-lg text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+                  <span class="font-bold">攝影機取景中</span>
+                  <select id="selCameraDevice" class="bg-slate-800 text-slate-100 border border-slate-600 rounded px-2 py-1 text-xs max-w-[200px]"></select>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="btnRotateWebcam" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] cursor-pointer" title="若高拍儀畫面上下顛倒或橫向可旋轉">🔄 旋轉 90°</button>
+                  <button id="btnCloseWebcam" type="button" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold cursor-pointer">✕ 關閉鏡頭</button>
+                </div>
+              </div>
+
+              <div class="relative w-full bg-black rounded-lg overflow-hidden flex items-center justify-center max-h-[420px]">
+                <video id="webcamVideo" autoplay playsinline muted class="max-h-[420px] w-auto object-contain transition-transform duration-200"></video>
+                <div class="pointer-events-none absolute inset-6 border-2 border-dashed border-emerald-400/80 rounded-lg flex items-end justify-center pb-2">
+                  <span class="bg-black/65 text-emerald-300 text-[11px] px-2.5 py-0.5 rounded-full">請將書本 CIP 框對準畫面中央並保持清晰對焦</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <button id="btnCaptureWebcam" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-md transition cursor-pointer">
+                  📸 拍照擷取並執行 OCR（或按空白鍵）
+                </button>
+              </div>
+            </div>
+
+            <!-- 靜態圖片預覽與框選 -->
             <div id="previewWrapper" class="hidden relative inline-block select-none mt-5 w-full">
-              <img id="previewImage" src="" alt="CIP 預覽" draggable="false" class="max-h-[500px] w-full object-contain rounded-lg shadow-xs block mx-auto" />
+              <img id="previewImage" src="" alt="CIP 預覽" draggable="false" class="max-h-[500px] w-full object-contain rounded-lg shadow-xs block mx-auto">
               <div id="loupeLens" class="hidden pointer-events-none absolute w-44 h-44 rounded-full border-4 border-brand-500 shadow-2xl bg-no-repeat z-30"></div>
               <div id="manualCropOverlay" class="hidden absolute border-2 border-brand-500 bg-brand-500/15 pointer-events-none rounded-xs">
                 <span class="absolute -top-5 left-0 bg-brand-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-t">鎖定此 CIP 框</span>
@@ -129,7 +166,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
               <label for="selOcrLang" class="text-xs font-semibold text-slate-700">OCR 辨識語言模式：</label>
               <select id="selOcrLang" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-medium">
-                <option value="chi_tra+eng" selected>繁體中文＋英文（台灣國圖／港澳推薦，避免簡體誤判）</option>
+                <option value="chi_tra+eng" selected="selected">繁體中文＋英文（台灣國圖／港澳推薦，避免簡體誤判）</option>
                 <option value="chi_tra+chi_sim+eng">繁中＋簡中＋英文三語（馬來西亞／簡體書適用）</option>
                 <option value="eng">純英文（歐美 LCC / NLM 適用）</option>
               </select>
@@ -138,15 +175,15 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="space-y-1.5">
                 <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                  <input type="checkbox" id="chkCropBox" checked class="rounded border-slate-300 text-brand-600" />
+                  <input type="checkbox" id="chkCropBox" checked="checked" class="rounded border-slate-300 text-brand-600">
                   <span>自動偵測並只裁切「單一」CIP 外框</span>
                 </label>
                 <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                  <input type="checkbox" id="chkPreprocess" checked class="rounded border-slate-300 text-brand-600" />
+                  <input type="checkbox" id="chkPreprocess" checked="checked" class="rounded border-slate-300 text-brand-600">
                   <span>自動灰階與二值化增強（提升印刷字辨識）</span>
                 </label>
               </div>
-              <button id="btnRunOcr" type="button" disabled class="px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 cursor-pointer">
+              <button id="btnRunOcr" type="button" disabled="disabled" class="px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 cursor-pointer">
                 重新執行 OCR 辨識
               </button>
             </div>
@@ -167,7 +204,7 @@
           </div>
         </div>
 
-        <!-- 右側文字校對區（佔 5 欄，約 41.7%） -->
+        <!-- 右側文字校對區（佔 5 欄） -->
         <div class="lg:col-span-5 flex flex-col gap-3">
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
             <span class="font-bold">⚠️ 人工校對提醒：</span>若有辨識錯誤的文字，可點擊左側圖片右上角「放大檢視」或「跟隨放大鏡」看清原字並直接修正後再行解析與匯出。
@@ -206,96 +243,96 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="lg:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">正題名 (245 $a) <span class="text-rose-500">*</span></label>
-          <input type="text" id="fTitle" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：今天我们无所事事" />
+          <input type="text" id="fTitle" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：今天我们无所事事">
         </div>
         <div class="lg:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">副題名 (245 $b) / 拼音劃一題名 (240 $a)</label>
           <div class="grid grid-cols-2 gap-2">
-            <input type="text" id="fSubtitle" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="副題名 (245 $b)" />
-            <input type="text" id="fUniformTitle" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="拼音題名 (240 $a)" />
+            <input type="text" id="fSubtitle" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="副題名 (245 $b)">
+            <input type="text" id="fUniformTitle" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="拼音題名 (240 $a)">
           </div>
         </div>
 
         <div class="lg:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">主要作者與共同作者 (100 / 700，可含生年如 姚昌宇, 1992-，多筆用頓號或分號分隔)</label>
-          <input type="text" id="fAuthors" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：姚昌宇, 1992- ; 陈欣蓓, 1992-" />
+          <input type="text" id="fAuthors" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：姚昌宇, 1992- ; 陈欣蓓, 1992-">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">著者敘述補充 (245 $c 責任敘述)</label>
-          <input type="text" id="fRespStmt" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：Yuu & Shinn 文字・摄影" />
+          <input type="text" id="fRespStmt" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：Yuu &amp; Shinn 文字・摄影">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">譯者 (700 譯，多筆用頓號分隔)</label>
-          <input type="text" id="fTranslators" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：林大文" />
+          <input type="text" id="fTranslators" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：林大文">
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">出版地 (264 $a)</label>
-          <input type="text" id="fPubPlace" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：臺北市 / 吉隆坡" />
+          <input type="text" id="fPubPlace" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：臺北市 / 吉隆坡">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">出版者 (264 $b)</label>
-          <input type="text" id="fPublisher" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：博碩文化" />
+          <input type="text" id="fPublisher" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：博碩文化">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">出版西元年 (264 $c / 008)</label>
-          <input type="text" id="fPubYear" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：2025" />
+          <input type="text" id="fPubYear" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：2025">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">版次 (250 $a)</label>
-          <input type="text" id="fEdition" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：初版" />
+          <input type="text" id="fEdition" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：初版">
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">ISBN (020 $a)</label>
-          <input type="text" id="fIsbn" class="bib-input font-mono w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="9789672088196" />
+          <input type="text" id="fIsbn" class="bib-input font-mono w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="9789672088196">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">裝訂方式 (020 $q)</label>
-          <input type="text" id="fBinding" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：平裝" />
+          <input type="text" id="fBinding" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：平裝">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">分類號與分類法類型</label>
           <div class="flex gap-1.5">
             <select id="fCallScheme" class="bib-input px-2 py-2 text-xs rounded-lg border border-slate-300 bg-slate-50">
-              <option value="084">084 中圖法 (ncsclt)</option>
+              <option value="084" selected="selected">084 中圖法 (ncsclt)</option>
               <option value="084-bcs">084 佛教分類法 (ncsbl)</option>
               <option value="082">082 杜威 (ddc)</option>
               <option value="050">050 國會 (lcc)</option>
               <option value="060">060 醫學 (nlm)</option>
             </select>
-            <input type="text" id="fCallNum" class="bib-input font-mono w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300" placeholder="895.186" />
+            <input type="text" id="fCallNum" class="bib-input font-mono w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300" placeholder="895.186">
           </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">頁數 / 稽核項 (300 $a)</label>
-          <input type="text" id="fPages" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：380面" />
+          <input type="text" id="fPages" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：380面">
         </div>
 
         <div class="lg:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">叢書名 (490 $a) 與集次/卷號 (490 $v)</label>
           <div class="grid grid-cols-3 gap-2">
-            <input type="text" id="fSeries" class="bib-input col-span-2 w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="叢書名，例如：黑蚂蚁系列" />
-            <input type="text" id="fSeriesVol" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="集次，例如：04" />
+            <input type="text" id="fSeries" class="bib-input col-span-2 w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="叢書名，例如：黑蚂蚁系列">
+            <input type="text" id="fSeriesVol" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="集次，例如：04">
           </div>
         </div>
         <div class="lg:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">主題標目 (650 $a，多組請用分號 ; 分隔)</label>
-          <input type="text" id="fSubjects" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：Chinese prose literature ; Travel--Asia" />
+          <input type="text" id="fSubjects" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300" placeholder="例如：Chinese prose literature ; Travel--Asia">
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Koha 館藏類型 (942 $c)</label>
-          <input type="text" id="f942ItemType" value="BK" class="bib-input font-mono w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+          <input type="text" id="f942ItemType" value="BK" class="bib-input font-mono w-full px-3 py-2 text-sm rounded-lg border border-slate-300">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Koha 分類法代碼 (942 $2 / 952 $2)</label>
-          <input type="text" id="f942ClassSource" value="ccl" class="bib-input font-mono w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+          <input type="text" id="f942ClassSource" value="ccl" class="bib-input font-mono w-full px-3 py-2 text-sm rounded-lg border border-slate-300">
         </div>
         <div class="lg:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">Koha OPAC 隱藏設定 (942 $n)</label>
           <select id="f942Suppress" class="bib-input w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
-            <option value="">不設定（正常顯示於 OPAC，不輸出 942 $n）</option>
+            <option value="" selected="selected">不設定（正常顯示於 OPAC，不輸出 942 $n）</option>
             <option value="0">0 — 正常顯示於 OPAC</option>
             <option value="1">1 — 在 OPAC 隱藏此書目</option>
           </select>
@@ -314,7 +351,7 @@
             <p class="font-bold text-slate-800">1. 前四行固定長欄是如何產生的？</p>
             <ul class="list-disc pl-5 space-y-1">
               <li><code class="font-mono text-sky-900 font-semibold">=LDR</code>（24 碼）：標記書目屬性（<code>nam</code> 為文字類單行本、第 9 碼 <code>a</code> 為 UTF-8 編碼），前 5 碼長度與目次位址會在<strong>匯出 <code>.mrc</code> 時自動依實際位元組精準重算</strong>。</li>
-              <li><code class="font-mono text-sky-900 font-semibold">=001</code> 與 <code class="font-mono text-sky-900 font-semibold">=005</code>：系統自動賦予的臨時控制號與目前建檔時間戳記（匯入 Koha 時會由系統自動分配正式 <code>biblionumber</code>）。</li>
+              <li><code class="font-mono text-sky-900 font-semibold">=001</code> 與 <code class="font-mono text-sky-900 font-semibold">=005</code>：系統自動賦予的臨時控制號與目前建檔時間戳記。</li>
               <li><code class="font-mono text-sky-900 font-semibold">=008</code>（40 碼）：自動組合「建檔日（前 6 碼）＋ <code>s</code> 單一出版年 ＋ 出版西元年 ＋ <strong>出版國別（15–17 碼）</strong> ＋ <strong>語文代碼（35–37 碼）</strong>」，可於下方直接切換：</li>
             </ul>
           </div>
@@ -323,7 +360,7 @@
             <div class="flex items-center gap-2">
               <label for="sel008Country" class="font-semibold text-slate-700">008 出版國別（15–17 碼）：</label>
               <select id="sel008Country" class="px-2.5 py-1 rounded border border-slate-300 bg-slate-50 font-mono text-slate-800">
-                <option value="ch ">ch  — 台灣 (Taiwan)</option>
+                <option value="ch " selected="selected">ch  — 台灣 (Taiwan)</option>
                 <option value="my ">my  — 馬來西亞 (Malaysia)</option>
                 <option value="cc ">cc  — 中國大陸 (China)</option>
                 <option value="hk ">hk  — 香港 (Hong Kong)</option>
@@ -336,7 +373,7 @@
             <div class="flex items-center gap-2">
               <label for="sel008Lang" class="font-semibold text-slate-700">008 語文代碼（35–37 碼）：</label>
               <select id="sel008Lang" class="px-2.5 py-1 rounded border border-slate-300 bg-slate-50 font-mono text-slate-800">
-                <option value="chi">chi — 中文 (Chinese)</option>
+                <option value="chi" selected="selected">chi — 中文 (Chinese)</option>
                 <option value="eng">eng — 英文 (English)</option>
                 <option value="jpn">jpn — 日文 (Japanese)</option>
                 <option value="may">may — 馬來文 (Malay)</option>
@@ -357,11 +394,11 @@
 
             <div class="flex flex-wrap items-center gap-3 shrink-0 bg-sky-50/70 px-3 py-2 rounded-lg border border-sky-200">
               <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer">
-                <input type="checkbox" id="chkIncludeRda" checked class="rounded border-slate-300 text-brand-600" />
+                <input type="checkbox" id="chkIncludeRda" checked="checked" class="rounded border-slate-300 text-brand-600">
                 <span>自動產生 336–338 與 040 $erda</span>
               </label>
               <select id="selRdaLang" class="text-xs px-2 py-1 rounded border border-slate-300 bg-white text-slate-700 font-medium">
-                <option value="zh">中文術語（文字 / 無媒介 / 成冊）</option>
+                <option value="zh" selected="selected">中文術語（文字 / 無媒介 / 成冊）</option>
                 <option value="en">英文術語（text / unmediated / volume）</option>
               </select>
             </div>
@@ -376,7 +413,7 @@
         </div>
       </div>
 
-      <!-- 952 館藏段管理區（第 1 筆原生資料無刪除鍵，新增的複本可點擊「刪除」） -->
+      <!-- 952 館藏段管理區 -->
       <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -459,10 +496,10 @@
         </div>
 
         <div class="pt-3 border-t border-slate-100 space-y-2">
-          <button id="btnExportBatchMrc" type="button" disabled class="w-full px-4 py-3 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 cursor-pointer">
+          <button id="btnExportBatchMrc" type="button" disabled="disabled" class="w-full px-4 py-3 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 cursor-pointer">
             📦 批次打包匯出全部書目 (.mrc)
           </button>
-          <button id="btnExportBatchMrk" type="button" disabled class="w-full px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 cursor-pointer">
+          <button id="btnExportBatchMrk" type="button" disabled="disabled" class="w-full px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 cursor-pointer">
             匯出全部 MRK 純文字檔 (.mrk)
           </button>
         </div>
@@ -475,7 +512,7 @@
     <div class="bg-slate-100/80 border border-slate-200/80 rounded-2xl py-6 px-4 text-center shadow-2xs">
       <div class="flex items-center justify-center gap-2 mb-3">
         <h3 class="text-base sm:text-lg font-bold text-slate-600">服務使用統計</h3>
-        <span id="statSyncBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200/80 text-slate-600">本機模式</span>
+        <span id="statSyncBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200/80 text-slate-600">本機計數模式</span>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-sm sm:text-base text-slate-600">
         <div>今日轉換次數：<span id="statTodayCount" class="font-bold text-xl sm:text-2xl text-blue-900 font-mono">0</span></div>
@@ -501,6 +538,8 @@
       manualCropRect: null,
       loupeActive: false,
       zoomScale: 1.5,
+      webcamStream: null,
+      webcamRotation: 0,
       holdings: [{ barcode: '', homeBranch: 'MAIN', holdingBranch: 'MAIN', location: '', collectionCode: '', itemType: 'BK', callNumber: '', volume: '', copyNumber: '', classSource: '', price: '' }],
       batchRecords: [],
       seqCounter: 1
@@ -549,6 +588,123 @@
       return false;
     }
 
+    // --- Webcam / 高拍儀即時拍照控制模組 ---
+    async function populateCameraList(activeDeviceId = '') {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevices = devices.filter(d => d.kind === 'videoinput');
+        const sel = document.getElementById('selCameraDevice');
+        sel.innerHTML = videoDevices.map((d, idx) => {
+          const label = d.label || `攝影機鏡頭 #${idx + 1}`;
+          const selected = d.deviceId === activeDeviceId ? 'selected' : '';
+          return `<option value="${escapeHtml(d.deviceId)}" ${selected}>${escapeHtml(label)}</option>`;
+        }).join('');
+      } catch (e) {}
+    }
+
+    async function startWebcam(deviceId = '') {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('您的瀏覽器不支援 Webcam 擷取，或目前網址非 HTTPS 安全連線。', 'error');
+        return;
+      }
+
+      stopWebcamStreamOnly();
+
+      const constraints = {
+        audio: false,
+        video: deviceId
+          ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+          : { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
+      };
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        state.webcamStream = stream;
+        state.webcamRotation = 0;
+
+        const videoEl = document.getElementById('webcamVideo');
+        videoEl.style.transform = 'rotate(0deg)';
+        videoEl.srcObject = stream;
+        await videoEl.play();
+
+        const currentTrack = stream.getVideoTracks()[0];
+        const currentDeviceId = currentTrack?.getSettings()?.deviceId || deviceId;
+        await populateCameraList(currentDeviceId);
+
+        document.getElementById('uploadPlaceholder').classList.add('hidden');
+        document.getElementById('previewToolbar').classList.add('hidden');
+        document.getElementById('previewWrapper').classList.add('hidden');
+        document.getElementById('cropHintText').classList.add('hidden');
+        document.getElementById('lowResWarningBox').classList.add('hidden');
+        document.getElementById('webcamContainer').classList.remove('hidden');
+        document.getElementById('dropZone').classList.remove('cursor-pointer');
+
+        showToast('Webcam 已開啟！將 CIP 對準框線後點擊「拍照擷取並執行 OCR」。');
+      } catch (err) {
+        let msg = '無法開啟攝影機，請確認已允許瀏覽器相機權限，且沒有其他程式佔用鏡頭。';
+        if (err.name === 'NotAllowedError') msg = '您拒絕了攝影機權限，請在瀏覽器網址列左側允許使用相機。';
+        else if (err.name === 'NotFoundError') msg = '找不到可用的 Webcam 或高拍儀裝置。';
+        showToast(msg, 'error');
+      }
+    }
+
+    function stopWebcamStreamOnly() {
+      if (state.webcamStream) {
+        state.webcamStream.getTracks().forEach(track => track.stop());
+        state.webcamStream = null;
+      }
+      const videoEl = document.getElementById('webcamVideo');
+      if (videoEl) videoEl.srcObject = null;
+    }
+
+    function closeWebcam() {
+      stopWebcamStreamOnly();
+      document.getElementById('webcamContainer').classList.add('hidden');
+      document.getElementById('dropZone').classList.add('cursor-pointer');
+      if (state.currentImageDataUrl) {
+        document.getElementById('previewToolbar').classList.remove('hidden');
+        document.getElementById('previewWrapper').classList.remove('hidden');
+        document.getElementById('cropHintText').classList.remove('hidden');
+      } else {
+        document.getElementById('uploadPlaceholder').classList.remove('hidden');
+      }
+    }
+
+    function captureFromWebcam() {
+      const videoEl = document.getElementById('webcamVideo');
+      if (!state.webcamStream || !videoEl.videoWidth) return;
+
+      const vw = videoEl.videoWidth;
+      const vh = videoEl.videoHeight;
+      const rot = state.webcamRotation % 360;
+
+      const capCanvas = document.createElement('canvas');
+      const ctx = capCanvas.getContext('2d');
+
+      if (rot === 90 || rot === 270) {
+        capCanvas.width = vh;
+        capCanvas.height = vw;
+      } else {
+        capCanvas.width = vw;
+        capCanvas.height = vh;
+      }
+
+      ctx.save();
+      ctx.translate(capCanvas.width / 2, capCanvas.height / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.drawImage(videoEl, -vw / 2, -vh / 2, vw, vh);
+      ctx.restore();
+
+      const dataUrl = capCanvas.toDataURL('image/png');
+      stopWebcamStreamOnly();
+      document.getElementById('webcamContainer').classList.add('hidden');
+      document.getElementById('dropZone').classList.add('cursor-pointer');
+
+      setPreviewImageUrl(dataUrl);
+      runOcrOnCurrentImage();
+    }
+
+    // --- 影像前處理與 OCR 辨識 ---
     function detectCipBoxBounds(gray, w, h, avgLum) {
       const darkThresh = avgLum * 0.74;
       const hSegments = [];
@@ -643,7 +799,7 @@
       try {
         const prep = await preprocessImage(state.currentImageDataUrl, { autoCrop: document.getElementById('chkCropBox').checked, enhance: document.getElementById('chkPreprocess').checked });
         if (prep.isLowRes) {
-          document.getElementById('lowResWarningText').textContent = `偵測到 CIP 區域解析度偏低（僅 ${prep.origW} × ${prep.origH} px），建議重新擷取清晰圖片。`;
+          document.getElementById('lowResWarningText').textContent = `偵測到 CIP 區域解析度偏低（僅 ${prep.origW} × ${prep.origH} px），建議重新擷取或靠近鏡頭拍攝。`;
           lrBox.classList.remove('hidden');
         }
         const worker = await Tesseract.createWorker(selectedLangs, 1, {
@@ -820,7 +976,6 @@
       else { badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800'; badge.textContent = `ISBN 檢核碼異常 (${res.clean})`; }
     }
 
-    // 第 1 筆原生館藏無刪除鍵（顯示「主館藏」），第 2 筆起（複本）顯示紅色「刪除」按鈕
     function renderHoldingsTable() {
       const tbody = document.getElementById('holdingsTableBody'), defCs = cleanStr(document.getElementById('f942ClassSource')?.value) || 'ccl';
       tbody.innerHTML = state.holdings.map((h, idx) => `
@@ -1021,6 +1176,9 @@
 
     function setPreviewImageUrl(dataUrl) {
       state.currentImageDataUrl = dataUrl; state.manualCropRect = null;
+      stopWebcamStreamOnly();
+      document.getElementById('webcamContainer').classList.add('hidden');
+      document.getElementById('dropZone').classList.add('cursor-pointer');
       document.getElementById('lowResWarningBox').classList.add('hidden');
       document.getElementById('manualCropOverlay').classList.add('hidden');
       document.getElementById('uploadPlaceholder').classList.add('hidden');
@@ -1127,9 +1285,32 @@
       renderBatchList();
       syncFormToMrk();
 
-      const dropZone = document.getElementById('dropZone'), imageInput = document.getElementById('imageInput'), previewWrapper = document.getElementById('previewWrapper'), previewToolbar = document.getElementById('previewToolbar'), previewImage = document.getElementById('previewImage'), loupeLens = document.getElementById('loupeLens'), manualOverlay = document.getElementById('manualCropOverlay');
+      const dropZone = document.getElementById('dropZone'), imageInput = document.getElementById('imageInput'), previewWrapper = document.getElementById('previewWrapper'), previewToolbar = document.getElementById('previewToolbar'), previewImage = document.getElementById('previewImage'), loupeLens = document.getElementById('loupeLens'), manualOverlay = document.getElementById('manualCropOverlay'), webcamContainer = document.getElementById('webcamContainer');
 
-      dropZone.addEventListener('click', (e) => { if (!previewWrapper.contains(e.target) && !previewToolbar.contains(e.target)) imageInput.click(); });
+      document.getElementById('btnStartWebcam').addEventListener('click', () => startWebcam());
+      document.getElementById('btnReopenWebcam').addEventListener('click', (e) => { e.stopPropagation(); startWebcam(document.getElementById('selCameraDevice').value); });
+      document.getElementById('btnCloseWebcam').addEventListener('click', (e) => { e.stopPropagation(); closeWebcam(); });
+      document.getElementById('btnCaptureWebcam').addEventListener('click', (e) => { e.stopPropagation(); captureFromWebcam(); });
+      document.getElementById('selCameraDevice').addEventListener('change', (e) => startWebcam(e.target.value));
+      document.getElementById('btnRotateWebcam').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.webcamRotation = (state.webcamRotation + 90) % 360;
+        document.getElementById('webcamVideo').style.transform = `rotate(${state.webcamRotation}deg)`;
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !document.getElementById('zoomModal').classList.contains('hidden')) {
+          closeZoomModal();
+        } else if (e.code === 'Space' && state.webcamStream && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          captureFromWebcam();
+        }
+      });
+
+      dropZone.addEventListener('click', (e) => {
+        if (previewWrapper.contains(e.target) || previewToolbar.contains(e.target) || webcamContainer.contains(e.target)) return;
+        imageInput.click();
+      });
       document.getElementById('btnToggleLoupe').addEventListener('click', (e) => { e.stopPropagation(); toggleLoupeMode(); });
       document.getElementById('btnOpenZoomModal').addEventListener('click', (e) => { e.stopPropagation(); openZoomModal(); });
       previewWrapper.addEventListener('dblclick', (e) => { e.stopPropagation(); openZoomModal(); });
@@ -1144,7 +1325,6 @@
       zoomViewport.addEventListener('mousedown', (e) => { isPanning = true; pX = e.clientX; pY = e.clientY; sL = zoomViewport.scrollLeft; sT = zoomViewport.scrollTop; });
       window.addEventListener('mousemove', (e) => { if (isPanning) { zoomViewport.scrollLeft = sL - (e.clientX - pX); zoomViewport.scrollTop = sT - (e.clientY - pY); } });
       window.addEventListener('mouseup', () => { isPanning = false; });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoomModal(); });
 
       previewWrapper.addEventListener('mousemove', (e) => {
         if (!state.loupeActive || !state.currentImageDataUrl) return;
